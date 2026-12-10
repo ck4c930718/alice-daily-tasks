@@ -1707,3 +1707,13 @@ body.lightbox-open { overflow: hidden; }
   .decompose-box { padding: 12px 14px; }
   .decompose-box .btn { width: 100%; }
 }
+
+/* 像素角色去背版：透明底、像素顆粒不平滑 */
+.plaque-img, .character-img, .outfit-img { image-rendering: pixelated; background: transparent; }
+.character-frame { background: transparent; }
+.outfit-img { background: transparent; }
+.card-story { font-size: 0.82rem; letter-spacing: 0.08em; opacity: 0.92; margin-top: 2px; }
+.album-groups { display: block; }
+.album-story-section { margin: 0 0 26px; }
+.album-story-title { margin: 0 0 6px; font-size: 1.15rem; font-weight: 900; letter-spacing: 0.08em; color: var(--plum-deep, #3a2b57); }
+.album-story-divider { border: 0; border-top: 2px solid rgba(185,138,47,0.75); box-shadow: 0 3px 0 -1px rgba(185,138,47,0.35); margin: 0 0 14px; }

@@ -10,25 +10,25 @@ var RARITY_WEIGHTS = [
 ];
 
 var CARDS = [
-{ id: "alice", name: "愛麗絲", en: "Alice", rarity: "legendary", symbol: "✦", a: "#7fb3d5", b: "#3a5a8c", line: "好奇心是最好的鑰匙，推開每一扇小門。", quote: "從昨天開始，我已經變了好幾次。"},
-{ id: "white-rabbit", name: "白兔", en: "White Rabbit", rarity: "common", symbol: "◷", a: "#b8a888", b: "#6e5f43", line: "遲到了、遲到了！可是茶會總會等你一下下。", quote: "遲到了、遲到了！遲到得不得了！"},
-{ id: "cheshire-cat", name: "柴郡貓", en: "Cheshire Cat", rarity: "rare", symbol: "☾", a: "#8e6cc8", b: "#4a2f7a", line: "笑容留下來，煩惱先消失，這也是一種本事。", quote: "我們都在這裡瘋了。我瘋了，你也瘋了。"},
-{ id: "mad-hatter", name: "瘋帽子", en: "Mad Hatter", rarity: "legendary", symbol: "♛", a: "#c97b4a", b: "#7a3f1f", line: "為什麼烏鴉像寫字桌？先喝杯茶再慢慢想。", quote: "為什麼烏鴉像寫字桌？"},
-{ id: "march-hare", name: "三月兔", en: "March Hare", rarity: "common", symbol: "❀", a: "#a8b56b", b: "#5c6b34", line: "茶要趁熱，話要趁興，座位永遠可以再擠一個。", quote: "再喝一點茶吧。"},
-{ id: "dormouse", name: "睡鼠", en: "Dormouse", rarity: "common", symbol: "☁", a: "#c9a0a8", b: "#7d5560", line: "先睡一小覺，夢裡的故事會自己長大。", quote: "糖漿井裡，住著三個小姊妹……"},
-{ id: "queen-of-hearts", name: "紅心皇后", en: "Queen of Hearts", rarity: "legendary", symbol: "♛", a: "#d94f6a", b: "#7d1f36", line: "氣勢先到，規則隨後——但今天先把任務做完。", quote: "砍掉他的頭！"},
-{ id: "knave-of-hearts", name: "紅心騎士", en: "Knave of Hearts", rarity: "common", symbol: "♞", a: "#c46a7d", b: "#74384a", line: "果撻是誰偷的？先完成手邊的事再查案。", quote: "那些果撻，不是我偷的！"},
-{ id: "white-queen", name: "白皇后", en: "White Queen", rarity: "rare", symbol: "♜", a: "#d8cfc0", b: "#8a7d68", line: "相信不可能的事，每天練習六件就好。", quote: "我能在早餐前，相信六件不可能的事。"},
-{ id: "drink-me", name: "「喝我」藥水", en: "Drink Me", rarity: "rare", symbol: "⚗", a: "#5aa7a0", b: "#245e5a", line: "小小一口，世界忽然變得好大好大。", quote: "喝我。"},
-{ id: "eat-me", name: "「吃我」蛋糕", en: "Eat Me", rarity: "common", symbol: "✿", a: "#e0a458", b: "#96622a", line: "咬一口葡萄乾蛋糕，個子跟勇氣一起長高。", quote: "吃我。"},
-{ id: "caterpillar", name: "毛毛蟲先生", en: "Caterpillar", rarity: "rare", symbol: "☙", a: "#6fa287", b: "#33523f", line: "抽著水煙慢慢說：你，到底是誰？", quote: "你是誰？"},
-{ id: "flamingo", name: "火鶴", en: "Flamingo", rarity: "rare", symbol: "♟", a: "#e58aa5", b: "#9c4a63", line: "被當成球棍也要優雅，脖子彎得剛剛好。", quote: "被當作球棍，也要保持優雅。"},
-{ id: "card-soldier", name: "紙牌人", en: "Card Soldier", rarity: "common", symbol: "✦", a: "#9aa3b5", b: "#4c5468", line: "把白玫瑰塗成紅的，忙碌裡也要排整齊。", quote: "我們正在把白玫瑰塗成紅色！"},
-{ id: "duchess", name: "公爵夫人", en: "Duchess", rarity: "rare", symbol: "♛", a: "#b56576", b: "#6d2e46", line: "胡椒放得太多，脾氣也跟著嗆起來。", quote: "每件事都有寓意，只要你找得到。"},
-{ id: "pig-baby", name: "豬寶寶", en: "Pig Baby", rarity: "common", symbol: "❀", a: "#e8b4b8", b: "#a96a72", line: "打著噴嚏扭來扭去，鼻子越來越像小豬。", quote: "寶寶一邊打噴嚏，一邊嚎啕大哭。"},
-{ id: "tweedles", name: "對對的和對對得", en: "Tweedledum & Tweedledee", rarity: "rare", symbol: "✦", a: "#8aa8c8", b: "#4a5f7a", line: "反過來說——這就是他們的邏輯。", quote: "反過來說，如果是這樣，可能是；但既然不是，就不是。這就是邏輯。"},
-{ id: "dodo", name: "度度鳥", en: "Dodo", rarity: "common", symbol: "☁", a: "#a8b8a0", b: "#5f7052", line: "賽跑結束，每個人都贏了。", quote: "每個人都贏了，所有人都該有獎品。"},
-{ id: "red-knight", name: "紅心武士", en: "Red Knight", rarity: "rare", symbol: "♞", a: "#c0392b", b: "#6e1423", line: "深紅鎧甲馳來，高喊著將軍。", quote: "喂！喂！將軍！你是我的俘虜！"}
+{ id: "alice", name: "愛麗絲", en: "Alice", story: "愛麗絲夢遊仙境", rarity: "legendary", symbol: "✦", a: "#7fb3d5", b: "#3a5a8c", line: "好奇心是最好的鑰匙，推開每一扇小門。", quote: "從昨天開始，我已經變了好幾次。"},
+{ id: "white-rabbit", name: "白兔", en: "White Rabbit", story: "愛麗絲夢遊仙境", rarity: "common", symbol: "◷", a: "#b8a888", b: "#6e5f43", line: "遲到了、遲到了！可是茶會總會等你一下下。", quote: "遲到了、遲到了！遲到得不得了！"},
+{ id: "cheshire-cat", name: "柴郡貓", en: "Cheshire Cat", story: "愛麗絲夢遊仙境", rarity: "rare", symbol: "☾", a: "#8e6cc8", b: "#4a2f7a", line: "笑容留下來，煩惱先消失，這也是一種本事。", quote: "我們都在這裡瘋了。我瘋了，你也瘋了。"},
+{ id: "mad-hatter", name: "瘋帽子", en: "Mad Hatter", story: "愛麗絲夢遊仙境", rarity: "legendary", symbol: "♛", a: "#c97b4a", b: "#7a3f1f", line: "為什麼烏鴉像寫字桌？先喝杯茶再慢慢想。", quote: "為什麼烏鴉像寫字桌？"},
+{ id: "march-hare", name: "三月兔", en: "March Hare", story: "愛麗絲夢遊仙境", rarity: "common", symbol: "❀", a: "#a8b56b", b: "#5c6b34", line: "茶要趁熱，話要趁興，座位永遠可以再擠一個。", quote: "再喝一點茶吧。"},
+{ id: "dormouse", name: "睡鼠", en: "Dormouse", story: "愛麗絲夢遊仙境", rarity: "common", symbol: "☁", a: "#c9a0a8", b: "#7d5560", line: "先睡一小覺，夢裡的故事會自己長大。", quote: "糖漿井裡，住著三個小姊妹……"},
+{ id: "queen-of-hearts", name: "紅心皇后", en: "Queen of Hearts", story: "愛麗絲夢遊仙境", rarity: "legendary", symbol: "♛", a: "#d94f6a", b: "#7d1f36", line: "氣勢先到，規則隨後——但今天先把任務做完。", quote: "砍掉他的頭！"},
+{ id: "knave-of-hearts", name: "紅心騎士", en: "Knave of Hearts", story: "愛麗絲夢遊仙境", rarity: "common", symbol: "♞", a: "#c46a7d", b: "#74384a", line: "果撻是誰偷的？先完成手邊的事再查案。", quote: "那些果撻，不是我偷的！"},
+{ id: "white-queen", name: "白皇后", en: "White Queen", story: "愛麗絲夢遊仙境", rarity: "rare", symbol: "♜", a: "#d8cfc0", b: "#8a7d68", line: "相信不可能的事，每天練習六件就好。", quote: "我能在早餐前，相信六件不可能的事。"},
+{ id: "drink-me", name: "「喝我」藥水", en: "Drink Me", story: "愛麗絲夢遊仙境", rarity: "rare", symbol: "⚗", a: "#5aa7a0", b: "#245e5a", line: "小小一口，世界忽然變得好大好大。", quote: "喝我。"},
+{ id: "eat-me", name: "「吃我」蛋糕", en: "Eat Me", story: "愛麗絲夢遊仙境", rarity: "common", symbol: "✿", a: "#e0a458", b: "#96622a", line: "咬一口葡萄乾蛋糕，個子跟勇氣一起長高。", quote: "吃我。"},
+{ id: "caterpillar", name: "毛毛蟲先生", en: "Caterpillar", story: "愛麗絲夢遊仙境", rarity: "rare", symbol: "☙", a: "#6fa287", b: "#33523f", line: "抽著水煙慢慢說：你，到底是誰？", quote: "你是誰？"},
+{ id: "flamingo", name: "火鶴", en: "Flamingo", story: "愛麗絲夢遊仙境", rarity: "rare", symbol: "♟", a: "#e58aa5", b: "#9c4a63", line: "被當成球棍也要優雅，脖子彎得剛剛好。", quote: "被當作球棍，也要保持優雅。"},
+{ id: "card-soldier", name: "紙牌人", en: "Card Soldier", story: "愛麗絲夢遊仙境", rarity: "common", symbol: "✦", a: "#9aa3b5", b: "#4c5468", line: "把白玫瑰塗成紅的，忙碌裡也要排整齊。", quote: "我們正在把白玫瑰塗成紅色！"},
+{ id: "duchess", name: "公爵夫人", en: "Duchess", story: "愛麗絲夢遊仙境", rarity: "rare", symbol: "♛", a: "#b56576", b: "#6d2e46", line: "胡椒放得太多，脾氣也跟著嗆起來。", quote: "每件事都有寓意，只要你找得到。"},
+{ id: "pig-baby", name: "豬寶寶", en: "Pig Baby", story: "愛麗絲夢遊仙境", rarity: "common", symbol: "❀", a: "#e8b4b8", b: "#a96a72", line: "打著噴嚏扭來扭去，鼻子越來越像小豬。", quote: "寶寶一邊打噴嚏，一邊嚎啕大哭。"},
+{ id: "tweedles", name: "對對的和對對得", en: "Tweedledum & Tweedledee", story: "愛麗絲夢遊仙境", rarity: "rare", symbol: "✦", a: "#8aa8c8", b: "#4a5f7a", line: "反過來說——這就是他們的邏輯。", quote: "反過來說，如果是這樣，可能是；但既然不是，就不是。這就是邏輯。"},
+{ id: "dodo", name: "度度鳥", en: "Dodo", story: "愛麗絲夢遊仙境", rarity: "common", symbol: "☁", a: "#a8b8a0", b: "#5f7052", line: "賽跑結束，每個人都贏了。", quote: "每個人都贏了，所有人都該有獎品。"},
+{ id: "red-knight", name: "紅心武士", en: "Red Knight", story: "愛麗絲夢遊仙境", rarity: "rare", symbol: "♞", a: "#c0392b", b: "#6e1423", line: "深紅鎧甲馳來，高喊著將軍。", quote: "喂！喂！將軍！你是我的俘虜！"}
 ];
 var CARD_BY_ID = {};
 CARDS.forEach(function (c) { CARD_BY_ID[c.id] = c;});
@@ -49,7 +49,7 @@ function freshCharacter() {
 return { name: DEFAULT_CHARACTER_NAME, gender: "female", outfit: "novice", ownedOutfits: ["novice"]};
 }
 function characterImagePath(gender, outfit) {
-return "assets/character/" + gender + "-" + outfit + ".webp";
+return "assets/character/" + gender + "-" + outfit + "-pixel.webp";
 }
 
 /* ---------- 故事資料（原創改寫） ---------- */
@@ -732,6 +732,7 @@ return '<div class="game-card rarity-' + card.rarity + '" style="--card-a:' + ca
 '<div class="card-name">' + card.name + "</div>" +
 '<div class="card-name-en" lang="en">' + card.en + "</div>" +
 '<div class="card-rarity">' + RARITY_LABEL[card.rarity] + "</div>" +
+'<div class="card-story">《' + (card.story || "愛麗絲夢遊仙境") + "》</div>" +
 '<div class="card-line">' + (locked? "尚未收集": card.line) + "</div>" +
 "</div></div>";
 }
@@ -791,7 +792,7 @@ stage.tabIndex = 0;
 stage.setAttribute("aria-label", "點擊放大觀看卡牌");
 renderDraw();
 $("draw-result").textContent =
-"抽到了" + pending.card.name +
+"抽到了" + pending.card.name + "（來自《" + (pending.card.story || "愛麗絲夢遊仙境") + "》）" +
 (pending.isNew ? "，新卡入圖鑑！" : "，目前共收集 " + state.collection[pending.card.id] + " 張。") +
 (credits() > 0 ? "點卡放大觀看，關閉後點卡抽下一張。" : "點卡放大觀看。");
 }, pending.reduceMotion ? 0 : 950);
@@ -892,7 +893,27 @@ function renderAlbum() {
 var grid = $("album-grid");
 grid.innerHTML = "";
 var ownedKinds = 0;
+// 依童話故事分類：同頁面以童話名標題＋線條區隔分區
+var storyOrder = [];
+var byStory = {};
 CARDS.forEach(function (card) {
+var story = card.story || "愛麗絲夢遊仙境";
+if (!byStory[story]) { byStory[story] = []; storyOrder.push(story); }
+byStory[story].push(card);
+});
+storyOrder.forEach(function (story) {
+var section = document.createElement("section");
+section.className = "album-story-section";
+var heading = document.createElement("h3");
+heading.className = "album-story-title";
+heading.textContent = "《" + story + "》";
+section.appendChild(heading);
+var divider = document.createElement("hr");
+divider.className = "album-story-divider";
+section.appendChild(divider);
+var storyGrid = document.createElement("div");
+storyGrid.className = "album-grid";
+byStory[story].forEach(function (card) {
 var count = state.collection[card.id] || 0;
 if (count > 0) ownedKinds += 1;
 var cell = document.createElement("div");
@@ -911,7 +932,10 @@ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCardLightbox(c
 }
 cell.innerHTML = cardHTML(card, count === 0) +
 (count > 0? '<span class="card-count">× ' + count + "</span>": "");
-grid.appendChild(cell);
+storyGrid.appendChild(cell);
+});
+section.appendChild(storyGrid);
+grid.appendChild(section);
 });
 $("album-progress").textContent = "已收集 " + ownedKinds + " / " + CARDS.length + " 種";
 $("album-bar").style.width = Math.round((ownedKinds / CARDS.length) * 100) + "%";
@@ -1277,6 +1301,10 @@ if (!state) return;
 var ch = state.character;
 var imgPath = characterImagePath(ch.gender, ch.outfit);
 var outfit = OUTFIT_BY_ID[ch.outfit] || OUTFITS[0];
+var siteTitle = ch.name + "的每日任務清單";
+var titleEl = $("site-title");
+if (titleEl) titleEl.textContent = siteTitle;
+document.title = siteTitle;
 $("plaque-name").textContent = ch.name;
 $("plaque-crystals").textContent = state.crystals;
 var plaqueImg = $("plaque-img");
