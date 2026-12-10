@@ -1519,3 +1519,191 @@ body.lightbox-open { overflow: hidden; }
 .memory-title { flex: 1; line-height: 1.55; overflow-wrap: anywhere; }
 .memory-title::before { content: "✓ "; color: #9c3049; font-weight: 900; }
 .memory-time { flex: 0 0 auto; color: var(--ink-soft); font-size: 0.88rem; }
+
+/* ===== 人物系統：頁首小牌／人物分頁／外觀商店／卡牌分解 ===== */
+.character-plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin-top: 14px;
+  padding: 6px 16px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 233, 168, 0.8);
+  outline: 3px double rgba(217, 171, 74, 0.55);
+  outline-offset: -5px;
+  background: linear-gradient(180deg, rgba(58, 43, 87, 0.78), rgba(36, 26, 61, 0.88));
+  color: #fff6dd;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 246, 207, 0.35);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
+.plaque-img {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 12px;
+  border: 1px solid var(--gold-bright);
+  background: var(--paper-dim);
+}
+.plaque-img.is-missing { visibility: hidden; }
+.plaque-name { font-weight: 900; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.plaque-crystals { color: #ffe9a8; white-space: nowrap; }
+
+#tab-character {
+  background:
+    linear-gradient(180deg, rgba(253, 248, 236, 0.92), rgba(246, 236, 212, 0.95)),
+    url("assets/bg-storybook.webp") center / cover no-repeat;
+}
+.character-stage { text-align: center; margin: 10px 0 4px; }
+.character-frame {
+  position: relative;
+  width: min(320px, 82vw);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  border: 2px solid var(--gold-bright);
+  outline: 3px double rgba(185, 138, 47, 0.55);
+  outline-offset: -9px;
+  background:
+    radial-gradient(ellipse 72% 62% at 50% 42%, rgba(255, 240, 190, 0.85), rgba(246, 236, 212, 0.35) 62%, transparent 78%),
+    linear-gradient(180deg, rgba(255, 253, 246, 0.92), rgba(246, 236, 212, 0.9));
+  box-shadow: inset 0 0 34px rgba(217, 171, 74, 0.22), 0 12px 28px rgba(36, 26, 61, 0.2);
+  overflow: hidden;
+}
+.character-fallback { color: var(--ink-soft); letter-spacing: 0.08em; }
+.character-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.character-img.is-missing, .outfit-img.is-missing { opacity: 0; }
+.character-current { margin: 12px 0 0; font-size: 1.12rem; overflow-wrap: anywhere; }
+.character-current .muted { font-size: 0.95rem; }
+
+.character-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 16px 0 6px;
+}
+.gender-toggle { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.gender-btn.is-active {
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  color: #2a1f08;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(160, 116, 32, 0.35);
+}
+.character-name-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 480px);
+}
+.character-name-label { flex: 0 0 auto; font-weight: 700; }
+.character-name-form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fffdf6;
+  color: var(--ink);
+  font: inherit;
+}
+.character-name-form input:focus { outline: 2px solid var(--gold-bright); outline-offset: 1px; }
+.character-name-form .btn { flex: 0 0 auto; }
+
+.shop-title {
+  margin: 22px 0 4px;
+  font-size: 1.12rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--plum-deep);
+}
+.shop-title::before { content: "❦ "; color: var(--gold); }
+.shop-note { margin: 0 0 12px; }
+.outfit-shop {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+.outfit-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 14px 12px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(185, 138, 47, 0.7);
+  outline: 3px double rgba(185, 138, 47, 0.35);
+  outline-offset: -7px;
+  background: linear-gradient(180deg, rgba(255, 253, 246, 0.94), rgba(246, 236, 212, 0.88));
+  box-shadow: 0 8px 20px rgba(36, 26, 61, 0.14), inset 0 0 22px rgba(217, 171, 74, 0.12);
+}
+.outfit-card.is-wearing {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(255, 244, 214, 0.9), 0 10px 26px rgba(160, 116, 32, 0.35), inset 0 0 26px rgba(217, 171, 74, 0.28);
+}
+.outfit-img {
+  width: min(128px, 100%);
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  object-position: center bottom;
+  border-radius: 12px;
+  background: radial-gradient(ellipse 75% 65% at 50% 45%, rgba(255, 240, 190, 0.8), rgba(246, 236, 212, 0.25) 70%, transparent 82%);
+}
+.outfit-name { font-weight: 900; letter-spacing: 0.06em; }
+.outfit-desc { margin: 0; line-height: 1.55; }
+.outfit-status { margin: 2px 0 6px; color: var(--gold); font-weight: 700; }
+.outfit-card.is-wearing .outfit-status { color: #9c3049; }
+.outfit-card .btn { margin-top: auto; }
+.outfit-card .btn.is-unaffordable { opacity: 0.62; }
+.character-message, .decompose-message {
+  min-height: 1.6em;
+  margin: 14px 0 0;
+  text-align: center;
+  color: #9c3049;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.decompose-box {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(185, 138, 47, 0.75);
+  outline: 3px double rgba(185, 138, 47, 0.35);
+  outline-offset: -7px;
+  background: linear-gradient(180deg, rgba(255, 253, 246, 0.92), rgba(246, 236, 212, 0.85));
+  box-shadow: inset 0 0 24px rgba(217, 171, 74, 0.14);
+}
+.decompose-text { flex: 1 1 240px; min-width: 0; }
+.decompose-text p { margin: 3px 0 0; }
+.decompose-box .btn { flex: 0 0 auto; }
+.decompose-message { flex: 1 1 100%; margin: 0; text-align: left; }
+.decompose-message:empty { min-height: 0; }
+
+@media (max-width: 560px) {
+  .character-plaque { gap: 8px; padding: 5px 12px 5px 6px; font-size: 0.92rem; }
+  .plaque-img { width: 32px; height: 32px; }
+  .outfit-shop { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .outfit-card { padding: 12px 8px; }
+  .character-name-form { flex-wrap: wrap; }
+  .character-name-form input { flex: 1 1 140px; }
+  .decompose-box { padding: 12px 14px; }
+  .decompose-box .btn { width: 100%; }
+}

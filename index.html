@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+TC:wght@600;700;900&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261211t">
+<link rel="stylesheet" href="styles.css?v=20261211u">
 </head>
 <body>
 <!-- 仙境故事小圖示定義（全站共用，金色精緻線條） -->
@@ -103,6 +103,11 @@
     <div class="hero-icons" aria-hidden="true"><svg width="22" height="22" class="story-icon" aria-hidden="true"><use href="#icon-teapot"></use></svg><svg width="22" height="22" class="story-icon" aria-hidden="true"><use href="#icon-watch"></use></svg><svg width="22" height="22" class="story-icon" aria-hidden="true"><use href="#icon-key"></use></svg><svg width="22" height="22" class="story-icon" aria-hidden="true"><use href="#icon-mushroom"></use></svg><svg width="22" height="22" class="story-icon" aria-hidden="true"><use href="#icon-rose"></use></svg><svg width="22" height="22" class="story-icon" aria-hidden="true"><use href="#icon-potion"></use></svg></div>
     <h1>愛麗絲的每日任務清單</h1>
     <p class="hero-sub">完成今日的任務，翻開一張仙境人物卡；集齊組合，故事書就會為你打開。</p>
+    <div id="character-plaque" class="character-plaque" hidden>
+      <img id="plaque-img" class="plaque-img" src="assets/character/female-novice.webp" alt="目前角色" onerror="this.classList.add('is-missing')" onload="this.classList.remove('is-missing')">
+      <span id="plaque-name" class="plaque-name">仙境旅人</span>
+      <span class="plaque-crystals">✦ 水晶 <strong id="plaque-crystals">0</strong></span>
+    </div>
   </header>
 
   <div id="local-banner" class="banner" hidden>
@@ -143,6 +148,7 @@
       <button class="tab is-active" type="button" data-tab="tasks">今日任務</button>
       <button class="tab" type="button" data-tab="draw">抽卡 <span id="tab-credits" class="badge">0</span></button>
       <button class="tab" type="button" data-tab="album">卡牌圖鑑</button>
+      <button class="tab" type="button" data-tab="character">人物</button>
       <button class="tab" type="button" data-tab="stories">故事書</button>
       <button class="tab" type="button" data-tab="memories">回憶</button>
     </nav>
@@ -194,7 +200,45 @@
         <p id="album-progress" class="muted"></p>
       </div>
       <div class="progress-track" aria-hidden="true"><div id="album-bar" class="progress-bar"></div></div>
+      <div class="decompose-box">
+        <div class="decompose-text">
+          <strong>多餘卡牌分解</strong>
+          <p id="decompose-info" class="muted small"></p>
+        </div>
+        <button id="btn-decompose" class="btn btn-primary btn-small" type="button" disabled>分解多餘卡牌</button>
+        <p id="decompose-message" class="decompose-message" role="status" aria-live="polite"></p>
+      </div>
       <div id="album-grid" class="album-grid"></div>
+    </section>
+
+    <!-- 人物 -->
+    <section id="tab-character" class="panel tab-panel" hidden>
+      <div class="section-head">
+        <h2>人物</h2>
+        <p class="muted">✦ 水晶：<strong id="character-crystals">0</strong></p>
+      </div>
+      <div class="character-stage">
+        <div class="character-frame">
+          <span class="character-fallback" aria-hidden="true">角色圖片準備中</span>
+          <img id="character-img" class="character-img" src="assets/character/female-novice.webp" alt="目前角色模型" onerror="this.classList.add('is-missing')" onload="this.classList.remove('is-missing')">
+        </div>
+        <p class="character-current"><strong id="character-name-display">仙境旅人</strong><span id="character-outfit-display" class="muted"></span></p>
+      </div>
+      <div class="character-controls">
+        <div class="gender-toggle" role="group" aria-label="選擇角色性別">
+          <button id="btn-gender-male" class="btn btn-ghost btn-small gender-btn" type="button" data-gender="male" aria-pressed="false">男角色</button>
+          <button id="btn-gender-female" class="btn btn-ghost btn-small gender-btn" type="button" data-gender="female" aria-pressed="true">女角色</button>
+        </div>
+        <form id="character-name-form" class="character-name-form">
+          <label class="character-name-label" for="character-name-input">角色名字</label>
+          <input id="character-name-input" type="text" maxlength="20" placeholder="輸入角色名字" autocomplete="off">
+          <button class="btn btn-primary btn-small" type="submit">儲存名字</button>
+        </form>
+      </div>
+      <h3 class="shop-title">外觀商店</h3>
+      <p class="muted small shop-note">新手裝為初始外觀；其餘外觀各以 1 水晶購買，購買後自動換上，之後可隨時更換。在卡牌圖鑑分解多餘卡牌可獲得水晶。</p>
+      <div id="outfit-shop" class="outfit-shop"></div>
+      <p id="character-message" class="character-message" role="status" aria-live="polite"></p>
     </section>
 
     <!-- 回憶 -->
@@ -232,7 +276,7 @@
   </div>
 </div>
 
-<script src="config.js?v=20261211t"></script>
-<script src="app.js?v=20261211t"></script>
+<script src="config.js?v=20261211u"></script>
+<script src="app.js?v=20261211u"></script>
 </body>
 </html>

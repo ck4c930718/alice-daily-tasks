@@ -33,6 +33,25 @@ var CARDS = [
 var CARD_BY_ID = {};
 CARDS.forEach(function (c) { CARD_BY_ID[c.id] = c;});
 
+/* ---------- 人物外觀資料 ---------- */
+var OUTFITS = [
+{ id: "novice", name: "新手裝", price: 0, desc: "初始外觀，踏入仙境的第一套裝扮。"},
+{ id: "mage", name: "魔法師裝", price: 1, desc: "星光斗篷與尖帽，施法氣勢十足。"},
+{ id: "dog", name: "狗狗裝", price: 1, desc: "垂耳與小尾巴，忠心又可愛。"},
+{ id: "cat", name: "貓貓裝", price: 1, desc: "貓耳與鈴鐺，神出鬼沒。"},
+{ id: "angel", name: "天使裝", price: 1, desc: "潔白羽翼與光環，聖潔耀眼。"},
+{ id: "demon", name: "惡魔裝", price: 1, desc: "小角與蝠翼，淘氣又迷人。"}
+];
+var OUTFIT_BY_ID = {};
+OUTFITS.forEach(function (o) { OUTFIT_BY_ID[o.id] = o;});
+var DEFAULT_CHARACTER_NAME = "仙境旅人";
+function freshCharacter() {
+return { name: DEFAULT_CHARACTER_NAME, gender: "female", outfit: "novice", ownedOutfits: ["novice"]};
+}
+function characterImagePath(gender, outfit) {
+return "assets/character/" + gender + "-" + outfit + ".webp";
+}
+
 /* ---------- 故事資料（原創改寫） ---------- */
 var CHAPTERS = [
 {
@@ -177,6 +196,8 @@ tasks: [],
 totalCompletedEver: 0,
 drawsUsed: 0,
 collection: {},
+crystals: 0,
+character: freshCharacter(),
 history: [],
 lastRolloverDate: taipeiToday()
 };
@@ -231,6 +252,25 @@ seenHistory[h.id] = true;
 }
 return true;
 }).slice(-1000);
+}
+if (typeof raw.crystals === "number" && isFinite(raw.crystals)) {
+s.crystals = Math.max(0, Math.floor(raw.crystals));
+}
+if (raw.character && typeof raw.character === "object") {
+var rc = raw.character;
+if (typeof rc.name === "string" && rc.name.trim()) s.character.name = rc.name.trim().slice(0, 20);
+if (rc.gender === "male" || rc.gender === "female") s.character.gender = rc.gender;
+if (Array.isArray(rc.ownedOutfits)) {
+var owned = ["novice"];
+rc.ownedOutfits.forEach(function (id) {
+if (OUTFIT_BY_ID[id] && owned.indexOf(id) === -1) owned.push(id);
+});
+s.character.ownedOutfits = owned;
+}
+if (OUTFIT_BY_ID[rc.outfit]) s.character.outfit = rc.outfit;
+if (s.character.ownedOutfits.indexOf(s.character.outfit) === -1) {
+s.character.ownedOutfits.push(s.character.outfit);
+}
 }
 if (typeof raw.lastRolloverDate === "string") s.lastRolloverDate = raw.lastRolloverDate;
 return s;
@@ -425,6 +465,7 @@ sessionStorage.setItem("alice-session", JSON.stringify(session));
 if (applyRollover()) scheduleSave();
 $("gate").hidden = true;
 $("app").hidden = false;
+$("character-plaque").hidden = false;
 $("room-name").textContent = code;
 setSyncStatus(SHARED? "已同步": "本機模式");
 renderAll();
@@ -438,6 +479,7 @@ stopPolling();
 try { sessionStorage.removeItem("alice-session");} catch (e) { /* 忽略 */}
 $("app").hidden = true;
 $("gate").hidden = false;
+$("character-plaque").hidden = true;
 $("room-password").value = "";
 gateError(null);
 }
@@ -510,7 +552,7 @@ document.querySelectorAll(".tab").forEach(function (tab) {
 tab.addEventListener("click", function () {
 document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("is-active");});
 tab.classList.add("is-active");
-["tasks", "draw", "album", "stories", "memories"].forEach(function (name) {
+["tasks", "draw", "album", "character", "stories", "memories"].forEach(function (name) {
 $("tab-" + name).hidden = name!== tab.dataset.tab;
 });
 });
@@ -873,6 +915,7 @@ grid.appendChild(cell);
 });
 $("album-progress").textContent = "已收集 " + ownedKinds + " / " + CARDS.length + " 種";
 $("album-bar").style.width = Math.round((ownedKinds / CARDS.length) * 100) + "%";
+renderDecompose();
 }
 
 /* ---------- 故事書 ---------- */
@@ -1223,12 +1266,199 @@ groupList.appendChild(li);
 });
 }
 
+/* ---------- 人物與水晶 ---------- */
+function setCharacterMessage(msg) {
+var el = $("character-message");
+if (el) el.textContent = msg || "";
+}
+
+function renderCharacter() {
+if (!state) return;
+var ch = state.character;
+var imgPath = characterImagePath(ch.gender, ch.outfit);
+var outfit = OUTFIT_BY_ID[ch.outfit] || OUTFITS[0];
+$("plaque-name").textContent = ch.name;
+$("plaque-crystals").textContent = state.crystals;
+var plaqueImg = $("plaque-img");
+if (plaqueImg.getAttribute("src") !== imgPath) plaqueImg.setAttribute("src", imgPath);
+plaqueImg.alt = ch.name + "（" + outfit.name + "）";
+$("character-crystals").textContent = state.crystals;
+$("character-name-display").textContent = ch.name;
+$("character-outfit-display").textContent = "・" + (ch.gender === "male" ? "男角色" : "女角色") + "・" + outfit.name;
+var img = $("character-img");
+if (img.getAttribute("src") !== imgPath) img.setAttribute("src", imgPath);
+img.alt = ch.name + "的角色模型（" + outfit.name + "）";
+var nameInput = $("character-name-input");
+if (document.activeElement !== nameInput) nameInput.value = ch.name;
+["male", "female"].forEach(function (gender) {
+var btn = $("btn-gender-" + gender);
+var active = ch.gender === gender;
+btn.classList.toggle("is-active", active);
+btn.setAttribute("aria-pressed", active ? "true" : "false");
+});
+var shop = $("outfit-shop");
+shop.innerHTML = "";
+OUTFITS.forEach(function (item) {
+var owned = ch.ownedOutfits.indexOf(item.id) !== -1;
+var wearing = ch.outfit === item.id;
+var card = document.createElement("div");
+card.className = "outfit-card" + (wearing ? " is-wearing" : "") + (owned ? " is-owned" : "");
+var thumb = document.createElement("img");
+thumb.className = "outfit-img";
+thumb.src = characterImagePath(ch.gender, item.id);
+thumb.alt = item.name + "預覽";
+thumb.loading = "lazy";
+thumb.onerror = function () { thumb.classList.add("is-missing"); };
+thumb.onload = function () { thumb.classList.remove("is-missing"); };
+var title = document.createElement("div");
+title.className = "outfit-name";
+title.textContent = item.name;
+var desc = document.createElement("p");
+desc.className = "outfit-desc muted small";
+desc.textContent = item.desc;
+var status = document.createElement("p");
+status.className = "outfit-status";
+status.textContent = wearing ? "目前穿著"
+: owned ? "已擁有"
+: "✦ " + item.price + " 水晶" + (state.crystals < item.price ? "（水晶不足）" : "");
+var btn = document.createElement("button");
+btn.type = "button";
+btn.className = "btn btn-small " + (wearing ? "btn-ghost" : "btn-primary");
+btn.dataset.outfit = item.id;
+btn.disabled = wearing;
+btn.textContent = wearing ? "目前穿著"
+: owned ? "更換"
+: "購買（" + item.price + " 水晶）";
+if (!owned && state.crystals < item.price) btn.classList.add("is-unaffordable");
+btn.addEventListener("click", function () { buyOrEquipOutfit(item.id); });
+card.appendChild(thumb);
+card.appendChild(title);
+card.appendChild(desc);
+card.appendChild(status);
+card.appendChild(btn);
+shop.appendChild(card);
+});
+}
+
+function buyOrEquipOutfit(outfitId) {
+if (!state || !OUTFIT_BY_ID[outfitId]) return;
+var item = OUTFIT_BY_ID[outfitId];
+var ch = state.character;
+if (ch.outfit === outfitId) return;
+if (ch.ownedOutfits.indexOf(outfitId) !== -1) {
+ch.outfit = outfitId;
+touch();
+renderAll();
+scheduleSave();
+setCharacterMessage("已換上「" + item.name + "」。");
+return;
+}
+if (state.crystals < item.price) {
+setCharacterMessage("水晶不足：購買「" + item.name + "」需要 " + item.price + " 水晶。在卡牌圖鑑分解多餘卡牌（每 10 張換 1 水晶）即可獲得。");
+return;
+}
+state.crystals -= item.price;
+ch.ownedOutfits.push(outfitId);
+ch.outfit = outfitId;
+touch();
+renderAll();
+scheduleSave();
+setCharacterMessage("已購買並換上「" + item.name + "」，剩餘水晶 " + state.crystals + "。");
+}
+
+["male", "female"].forEach(function (gender) {
+$("btn-gender-" + gender).addEventListener("click", function () {
+if (!state || state.character.gender === gender) return;
+state.character.gender = gender;
+touch();
+renderAll();
+scheduleSave();
+setCharacterMessage("已切換為" + (gender === "male" ? "男" : "女") + "角色，外觀收藏不變。");
+});
+});
+
+$("character-name-form").addEventListener("submit", function (e) {
+e.preventDefault();
+if (!state) return;
+var name = $("character-name-input").value.trim().slice(0, 20);
+if (!name) {
+setCharacterMessage("角色名字不能是空白，請輸入名字後再儲存。");
+return;
+}
+state.character.name = name;
+touch();
+renderAll();
+scheduleSave();
+setCharacterMessage("角色名字已儲存為「" + name + "」。");
+});
+
+/* ---------- 多餘卡牌分解 ---------- */
+function surplusTotal() {
+if (!state) return 0;
+return CARDS.reduce(function (sum, card) {
+return sum + Math.max(0, (state.collection[card.id] || 0) - 1);
+}, 0);
+}
+
+function renderDecompose() {
+if (!state) return;
+var surplus = surplusTotal();
+var gain = Math.floor(surplus / 10);
+$("decompose-info").textContent =
+"每種卡保留 1 張，多餘的每 10 張可分解成 1 水晶。目前多餘 " + surplus +
+" 張，可分解 " + gain + " 水晶" + (gain > 0 ? "。" : "（還差 " + (10 - surplus) + " 張多餘卡）。");
+var btn = $("btn-decompose");
+btn.disabled = gain <= 0;
+btn.textContent = gain > 0
+? "分解多餘卡牌（+" + gain + " 水晶）"
+: "分解多餘卡牌（需 10 張）";
+}
+
+function decomposeSurplus() {
+if (!state) return;
+var gain = Math.floor(surplusTotal() / 10);
+if (gain <= 0) {
+$("decompose-message").textContent = "多餘卡牌不足 10 張，還不能分解。";
+renderDecompose();
+return;
+}
+var remaining = gain * 10;
+/* 先分解普通卡，再稀有，最後傳說；同稀有度先扣多餘張數較多者，盡量保留珍貴重複卡。 */
+var rarityRank = { common: 0, rare: 1, legendary: 2 };
+var order = CARDS.slice().sort(function (a, b) {
+var rankDiff = rarityRank[a.rarity] - rarityRank[b.rarity];
+if (rankDiff !== 0) return rankDiff;
+var surplusDiff = Math.max(0, (state.collection[b.id] || 0) - 1) -
+Math.max(0, (state.collection[a.id] || 0) - 1);
+if (surplusDiff !== 0) return surplusDiff;
+return CARDS.indexOf(a) - CARDS.indexOf(b);
+});
+order.forEach(function (card) {
+if (remaining <= 0) return;
+var count = state.collection[card.id] || 0;
+var take = Math.min(Math.max(0, count - 1), remaining);
+if (take > 0) {
+state.collection[card.id] = count - take;
+remaining -= take;
+}
+});
+state.crystals += gain;
+touch();
+renderAll();
+scheduleSave();
+$("decompose-message").textContent =
+"已分解 " + (gain * 10) + " 張多餘卡牌，獲得 " + gain + " 水晶（目前共 " + state.crystals + " 水晶）。";
+}
+
+$("btn-decompose").addEventListener("click", decomposeSurplus);
+
 function renderAll() {
 if (!state) return;
 renderTasks();
 renderMemories();
 renderDraw();
 renderAlbum();
+renderCharacter();
 renderStories();
 }
 
