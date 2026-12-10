@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+TC:wght@600;700;900&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261211n">
+<link rel="stylesheet" href="styles.css?v=20261211o">
 </head>
 <body>
 <!-- 仙境故事小圖示定義（全站共用，金色精緻線條） -->
@@ -171,6 +171,7 @@
         <p class="muted">可抽次數：<strong id="draw-credits">0</strong></p>
       </div>
       <div class="draw-stage">
+        <div id="draw-float" class="draw-float is-waiting">
         <div id="draw-card" class="draw-card" aria-live="polite" tabindex="-1">
           <div class="draw-card-inner">
             <div class="draw-face draw-back">
@@ -179,6 +180,7 @@
             </div>
             <div class="draw-face draw-front" id="draw-front"></div>
           </div>
+        </div>
         </div>
       </div>
       <p id="draw-result" class="draw-result muted"></p>
@@ -222,7 +224,7 @@
   </div>
 </div>
 
-<script src="config.js?v=20261211n"></script>
-<script src="app.js?v=20261211n"></script>
+<script src="config.js?v=20261211o"></script>
+<script src="app.js?v=20261211o"></script>
 </body>
 </html>

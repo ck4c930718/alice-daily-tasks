@@ -595,56 +595,46 @@ return '<svg width="18" height="18" class="story-icon" aria-hidden="true"><use h
 }
 
 
-/* 傳說卡左上角精緻玫瑰：三層花瓣綻放＋枝蔓垂落（動畫在 styles.css） */
+/* 傳說卡左上角玫瑰：杯狀層疊圓瓣＋螺旋花心＋垂下枝蔓（枝蔓只垂落一次） */
 function legendaryRose() {
-function petalLayer(cls, count, len, wid, offset, delayBase) {
-var out = "";
+function petalRing(cls, count, dist, r, offset, delay) {
+var out = '<g class="rose-layer" style="animation-delay:' + delay + 's">';
 for (var i = 0; i < count; i++) {
-var a = offset + i * (360 / count);
-var d = "M38 37 C" + (38 - wid) + " " + (37 - len * 0.45) + " " + (38 - wid * 0.72) + " " + (37 - len * 0.92) +
-" 34.5 " + (37 - len) + " C36.4 " + (37 - len * 0.9) + " 39.6 " + (37 - len * 0.9) + " 41.5 " + (37 - len) +
-" C" + (38 + wid * 0.72) + " " + (37 - len * 0.92) + " " + (38 + wid) + " " + (37 - len * 0.45) + " 38 37 Z";
-out += '<g transform="rotate(' + a + ' 38 36)"><path class="rose-petal ' + cls + '" style="animation-delay:' +
-(delayBase + i * 0.16) + 's" d="' + d + '"/></g>';
+var a = (offset + i * (360 / count)) * Math.PI / 180;
+var cx = (42 + Math.cos(a) * dist).toFixed(1);
+var cy = (40 + Math.sin(a) * dist).toFixed(1);
+out += '<circle class="' + cls + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
 }
-return out;
+return out + "</g>";
 }
-function vineLeaf(x, y, rot, scale, delay) {
-return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + scale + ')">' +
-'<path class="rose-vine-leaf" style="animation-delay:' + delay + 's" d="M0 0 C7 -6 15 -6 20 0 C15 6 7 7 0 0 Z"/>' +
-'<path class="rose-leaf-vein" d="M1.5 0 C7 -1.4 13 -1.2 18.5 0"/></g>';
+function leaf(x, y, rot, s) {
+return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + s + ')">' +
+'<path class="rose-leaf" d="M0 0 C9 -8 20 -8 27 0 C20 8 9 9 0 0 Z"/>' +
+'<path class="rose-leaf-vein" d="M2 0 C9 -1.6 18 -1.4 25 0"/></g>';
 }
-function bud(x, y, rot, delay) {
-return '<g class="rose-bud" style="animation-delay:' + delay + 's" transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')">' +
-'<path class="rose-bud-sepal" d="M-4.5 5 C-5.5 0 -3 -4 0 -5 C3 -4 5.5 0 4.5 5 C2 7.5 -2 7.5 -4.5 5 Z"/>' +
-'<path class="rose-bud-petal" d="M0 -11 C4.6 -7.5 5.4 -1.5 2.6 3.4 C1 5.6 -1 5.6 -2.6 3.4 C-5.4 -1.5 -4.6 -7.5 0 -11 Z"/>' +
-'<path class="rose-bud-line" d="M0 -9.5 C2.2 -6 2.4 -2 .8 2.2"/></g>';
-}
-return '<svg class="legendary-rose" viewBox="0 0 96 140" aria-hidden="true">' +
-/* 垂落枝蔓（在花後方） */
+return '<svg class="legendary-rose" viewBox="0 0 100 150" aria-hidden="true">' +
+/* 垂下枝蔓：只播放一次垂落動態，結束停在垂下狀態 */
 '<g class="rose-vine">' +
-'<path class="rose-stem" d="M34 50 C24 66 30 82 20 98 C13 109 15 122 10 134"/>' +
-'<path class="rose-stem rose-stem-thin" d="M38 52 C44 68 38 82 46 96 C51 105 49 114 54 122"/>' +
-'<path class="rose-tendril" d="M22 92 C12 94 8 102 12 107 C15.5 111 21 108.5 20 103.5"/>' +
-'<path class="rose-tendril" d="M44 88 C54 86 59 92 56 98 C53.5 102.5 47.5 100.5 48.5 95.5"/>' +
-vineLeaf(24, 74, 155, 0.85, 0.2) + vineLeaf(30, 88, 18, 0.75, 0.7) +
-vineLeaf(17, 108, 160, 0.7, 1.1) + vineLeaf(44, 104, 28, 0.62, 0.45) +
-vineLeaf(12, 124, 150, 0.55, 1.5) +
-bud(10, 136, -18, 0.4) + bud(55, 124, 22, 1.0) +
+'<path class="rose-stem" d="M38 66 C28 84 34 100 24 116 C17 127 19 138 14 146"/>' +
+'<path class="rose-stem rose-stem-thin" d="M46 68 C54 84 48 98 56 112 C61 121 59 130 64 137"/>' +
+leaf(27, 92, 158, 0.8) + leaf(35, 104, 22, 0.7) + leaf(20, 124, 162, 0.62) + leaf(52, 118, 30, 0.55) +
+'<g transform="translate(14 139) rotate(-16)"><path class="rose-bud-sepal" d="M-5 6 C-6 0 -3.4 -4.6 0 -6 C3.4 -4.6 6 0 5 6 C2.2 8.6 -2.2 8.6 -5 6 Z"/>' +
+'<path class="rose-bud-petal" d="M0 -12 C5 -8 6 -1.6 2.8 3.8 C1 6.2 -1 6.2 -2.8 3.8 C-6 -1.6 -5 -8 0 -12 Z"/></g>' +
+'<g transform="translate(64 131) rotate(20) scale(0.85)"><path class="rose-bud-sepal" d="M-5 6 C-6 0 -3.4 -4.6 0 -6 C3.4 -4.6 6 0 5 6 C2.2 8.6 -2.2 8.6 -5 6 Z"/>' +
+'<path class="rose-bud-petal" d="M0 -12 C5 -8 6 -1.6 2.8 3.8 C1 6.2 -1 6.2 -2.8 3.8 C-6 -1.6 -5 -8 0 -12 Z"/></g>' +
 "</g>" +
 /* 花萼與襯葉 */
-'<path class="rose-sepal" d="M38 52 C30 46 24 47 17 52 C24 55 29 59 31 64 C34 58 42 58 45 64 C47 59 52 55 59 52 C52 47 46 46 38 52 Z"/>' +
-vineLeaf(20, 50, 168, 0.95, 0) + vineLeaf(56, 50, 12, 0.95, 0.5) +
-/* 三層花瓣：外層深酒紅、中層粉紅、內層淺粉，逐層綻放 */
-petalLayer("rose-petal-outer", 8, 30, 15.5, 8, 0) +
-petalLayer("rose-petal-mid", 7, 22.5, 12.5, 34, 0.55) +
-petalLayer("rose-petal-inner", 6, 15.5, 9.5, 12, 1.1) +
-'<circle class="rose-center" cx="38" cy="36" r="6.4"/>' +
-'<path class="rose-spiral" d="M34.2 36.6c.6-3.1 4.8-4.3 7.2-2.1 2.1 1.9.8 5.5-2.1 6-2.4.4-4.1-1.7-3.2-3.6"/>' +
-'<path class="rose-spiral rose-spiral-inner" d="M36.8 35.4c1.2-1.3 3.4-.7 3.8.9.3 1.4-1 2.6-2.3 2.3"/>' +
-"</svg>";
+leaf(20, 58, 168, 0.82) + leaf(64, 58, 12, 0.82) +
+'<path class="rose-sepal" d="M42 66 C32 58 24 58 15 64 C23 68 28 73 31 79 C35 72 49 72 53 79 C56 73 61 68 69 64 C60 58 52 58 42 66 Z"/>' +
+/* 杯狀玫瑰：三層圓潤花瓣層疊，越內層越淺 */
+petalRing("rose-petal-outer", 6, 17, 19, -90, 0) +
+petalRing("rose-petal-mid", 5, 12, 15, -54, 0.25) +
+petalRing("rose-petal-inner", 5, 7.5, 11, -90, 0.5) +
+'<g class="rose-layer" style="animation-delay:0.7s">' +
+'<circle class="rose-center" cx="42" cy="40" r="10.5"/>' +
+'<path class="rose-spiral" d="M42 40 m-6.5 0 a6.5 6.5 0 1 1 6.5 6.5 a4.6 4.6 0 1 0 -4.6 -4.6 a2.7 2.7 0 1 1 2.7 2.7"/>' +
+"</g></svg>";
 }
-
 function cardHTML(card, locked) {
 var art = locked
 ? '<div class="card-symbol" aria-hidden="true">？</div>'
@@ -674,6 +664,8 @@ var stage = $("draw-card");
 var text = $("draw-back-text");
 if (text) text.innerHTML = waiting ? "點一下或滑動<br>翻開" : "完成任務後<br>來翻開一張卡";
 stage.classList.toggle("is-awaiting-flip", waiting);
+var wrap = $("draw-float");
+if (wrap) wrap.classList.toggle("is-waiting", waiting);
 stage.tabIndex = waiting ? 0 : -1;
 if (waiting) stage.setAttribute("aria-label", "點一下或滑動翻開卡牌");
 else stage.removeAttribute("aria-label");
@@ -717,6 +709,7 @@ stage.addEventListener("pointerdown", function (e) {
 if (!pendingFlip || !pendingFlip.ready) return;
 drag = { id: e.pointerId, startX: e.clientX, dx: 0 };
 stage.classList.add("is-dragging");
+var wrapD = $("draw-float"); if (wrapD) wrapD.classList.add("is-dragging");
 try { stage.setPointerCapture(e.pointerId); } catch (err) {}
 });
 stage.addEventListener("pointermove", function (e) {
@@ -732,6 +725,7 @@ if (!drag || e.pointerId !== drag.id) return;
 var dx = drag.dx;
 drag = null;
 stage.classList.remove("is-dragging");
+var wrapE = $("draw-float"); if (wrapE) wrapE.classList.remove("is-dragging");
 if (cancelled) { innerEl().style.transform = ""; return; }
 var w = stage.offsetWidth || 270;
 if (Math.abs(dx) < 10) revealPendingFlip(1);
