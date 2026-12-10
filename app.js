@@ -595,53 +595,12 @@ return '<svg width="18" height="18" class="story-icon" aria-hidden="true"><use h
 }
 
 
-/* 傳說卡左上角玫瑰：杯狀層疊圓瓣＋螺旋花心＋垂下枝蔓（枝蔓只垂落一次） */
-function legendaryRose() {
-function petalRing(cls, count, dist, r, offset, delay) {
-var out = '<g class="rose-layer" style="animation-delay:' + delay + 's">';
-for (var i = 0; i < count; i++) {
-var a = (offset + i * (360 / count)) * Math.PI / 180;
-var cx = (42 + Math.cos(a) * dist).toFixed(1);
-var cy = (40 + Math.sin(a) * dist).toFixed(1);
-out += '<circle class="' + cls + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
-}
-return out + "</g>";
-}
-function leaf(x, y, rot, s) {
-return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + s + ')">' +
-'<path class="rose-leaf" d="M0 0 C9 -8 20 -8 27 0 C20 8 9 9 0 0 Z"/>' +
-'<path class="rose-leaf-vein" d="M2 0 C9 -1.6 18 -1.4 25 0"/></g>';
-}
-return '<svg class="legendary-rose" viewBox="0 0 100 150" aria-hidden="true">' +
-/* 垂下枝蔓：只播放一次垂落動態，結束停在垂下狀態 */
-'<g class="rose-vine">' +
-'<path class="rose-stem" d="M38 66 C28 84 34 100 24 116 C17 127 19 138 14 146"/>' +
-'<path class="rose-stem rose-stem-thin" d="M46 68 C54 84 48 98 56 112 C61 121 59 130 64 137"/>' +
-leaf(27, 92, 158, 0.8) + leaf(35, 104, 22, 0.7) + leaf(20, 124, 162, 0.62) + leaf(52, 118, 30, 0.55) +
-'<g transform="translate(14 139) rotate(-16)"><path class="rose-bud-sepal" d="M-5 6 C-6 0 -3.4 -4.6 0 -6 C3.4 -4.6 6 0 5 6 C2.2 8.6 -2.2 8.6 -5 6 Z"/>' +
-'<path class="rose-bud-petal" d="M0 -12 C5 -8 6 -1.6 2.8 3.8 C1 6.2 -1 6.2 -2.8 3.8 C-6 -1.6 -5 -8 0 -12 Z"/></g>' +
-'<g transform="translate(64 131) rotate(20) scale(0.85)"><path class="rose-bud-sepal" d="M-5 6 C-6 0 -3.4 -4.6 0 -6 C3.4 -4.6 6 0 5 6 C2.2 8.6 -2.2 8.6 -5 6 Z"/>' +
-'<path class="rose-bud-petal" d="M0 -12 C5 -8 6 -1.6 2.8 3.8 C1 6.2 -1 6.2 -2.8 3.8 C-6 -1.6 -5 -8 0 -12 Z"/></g>' +
-"</g>" +
-/* 花萼與襯葉 */
-leaf(20, 58, 168, 0.82) + leaf(64, 58, 12, 0.82) +
-'<path class="rose-sepal" d="M42 66 C32 58 24 58 15 64 C23 68 28 73 31 79 C35 72 49 72 53 79 C56 73 61 68 69 64 C60 58 52 58 42 66 Z"/>' +
-/* 杯狀玫瑰：三層圓潤花瓣層疊，越內層越淺 */
-petalRing("rose-petal-outer", 6, 17, 19, -90, 0) +
-petalRing("rose-petal-mid", 5, 12, 15, -54, 0.25) +
-petalRing("rose-petal-inner", 5, 7.5, 11, -90, 0.5) +
-'<g class="rose-layer" style="animation-delay:0.7s">' +
-'<circle class="rose-center" cx="42" cy="40" r="10.5"/>' +
-'<path class="rose-spiral" d="M42 40 m-6.5 0 a6.5 6.5 0 1 1 6.5 6.5 a4.6 4.6 0 1 0 -4.6 -4.6 a2.7 2.7 0 1 1 2.7 2.7"/>' +
-"</g></svg>";
-}
 function cardHTML(card, locked) {
 var art = locked
 ? '<div class="card-symbol" aria-hidden="true">？</div>'
 : '<div class="card-symbol" aria-hidden="true">' + storyIcon(card) + "</div>" +
 '<img class="card-img" src="assets/cards/' + card.id + '.webp" alt="' + card.name + '立繪" loading="lazy" onerror="this.remove()">';
 return '<div class="game-card rarity-' + card.rarity + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
-(card.rarity === "legendary" ? legendaryRose() : "") +
 '<div class="card-ornament" aria-hidden="true">' + storyIcon(card) + "</div>" +
 '<div class="card-art">' + art + "</div>" +
 '<div class="card-caption">' +
@@ -658,7 +617,10 @@ $("tab-credits").textContent = credits();
 $("btn-draw").disabled = credits() <= 0 || drawing;
 }
 
-/* 手動翻卡：抽卡後停在卡背，點一下或橫向滑動才翻開 */
+/* 手動翻卡：抽卡後停在卡背等待，必須由使用者下一個手勢（點卡牌或橫滑）才翻開。
+   根因防護：pendingFlip 先以 ready=false 武裝 650ms，抽卡按鈕同一次點擊的
+   穿透/ghost click 落在卡牌上也不會誤翻；閒置時點卡面本身也能開始抽卡，
+   但該次點擊只負責抽卡、不翻開，避免使用者覺得「按了就自動翻」。 */
 function setDrawHint(waiting) {
 var stage = $("draw-card");
 var text = $("draw-back-text");
@@ -673,6 +635,7 @@ else stage.removeAttribute("aria-label");
 
 function revealPendingFlip(direction) {
 if (!pendingFlip || !pendingFlip.ready) return;
+if (Date.now() < pendingFlip.armedAt) return;
 var pending = pendingFlip;
 pendingFlip = null;
 suppressDrawClickUntil = Date.now() + 700;
@@ -734,9 +697,15 @@ else innerEl().style.transform = ""; // 沒滑過門檻，彈回卡背
 }
 stage.addEventListener("pointerup", function (e) { endDrag(e, false); });
 stage.addEventListener("pointercancel", function (e) { endDrag(e, true); });
-/* 點擊備援：部分手機瀏覽器 pointerup 可能被取消，click 仍可翻開 */
+/* 點擊備援：部分手機瀏覽器 pointerup 可能被取消，click 仍可翻開。
+   閒置卡背（尚未抽卡、未翻開）點一下則開始抽卡並停在卡背等待翻開；
+   已翻開時不攔截，交給放大檢視的 click 處理。 */
 stage.addEventListener("click", function () {
-if (pendingFlip && pendingFlip.ready) revealPendingFlip(1);
+if (pendingFlip) {
+if (pendingFlip.ready) revealPendingFlip(1);
+return;
+}
+if (!drawing && !stage.classList.contains("is-flipped")) startDraw();
 });
 stage.addEventListener("keydown", function (e) {
 if (!pendingFlip || !pendingFlip.ready) return;
@@ -747,8 +716,8 @@ revealPendingFlip(1);
 });
 })();
 
-$("btn-draw").addEventListener("click", function () {
-if (!state || drawing || credits() <= 0) return;
+function startDraw() {
+if (!state || drawing || pendingFlip || credits() <= 0) return;
 drawing = true;
 lastDrawnCard = null;
 state.drawsUsed += 1;
@@ -767,26 +736,19 @@ stage.classList.remove("is-legendary-draw");
 stage.classList.remove("is-flipping");
 var reduceMotion = window.matchMedia &&
 window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-pendingFlip = { card: card, isNew: isNew, reduceMotion: reduceMotion, ready: false };
+pendingFlip = { card: card, isNew: isNew, reduceMotion: reduceMotion, ready: false, armedAt: Date.now() + 650 };
 var inner = stage.querySelector(".draw-card-inner");
 inner.style.transform = "";
-if (!reduceMotion && stage.classList.contains("is-flipped")) {
-// 上一張已翻開：先翻回卡背，翻回後才可手動翻開新卡。
-setDrawHint(false);
+var wasFlipped = stage.classList.contains("is-flipped");
 stage.classList.remove("is-flipped");
+// 立刻進入等待狀態：呼吸起伏＋微微發光＋提示文字；但 ready 延遲武裝，
+// 確保抽卡的同一次點擊（或穿透 click）絕對不會順手把卡翻開。
+setDrawHint(true);
 setTimeout(function () {
-if (pendingFlip && pendingFlip.card === card) {
-pendingFlip.ready = true;
-setDrawHint(true);
+if (pendingFlip && pendingFlip.card === card) pendingFlip.ready = true;
+}, (!reduceMotion && wasFlipped) ? 950 : 650);
 }
-}, 950);
-} else {
-// 停在卡背等待使用者點一下或滑動翻開，不自動翻。
-stage.classList.remove("is-flipped");
-pendingFlip.ready = true;
-setDrawHint(true);
-}
-});
+$("btn-draw").addEventListener("click", startDraw);
 
 /* ---------- 圖鑑 ---------- */
 function renderAlbum() {

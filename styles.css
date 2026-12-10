@@ -1120,8 +1120,8 @@ h2::after {
   outline-offset: 2px;
 }
 
-/* ===== 傳說卡再華麗＋左上角綻放玫瑰 =====
-   多層金色雕花邊框、更明顯流光與光暈；玫瑰花瓣逐片綻放＋微微搖曳。 */
+/* ===== 傳說卡華麗鎏金邊框 =====
+   金屬鎏金多層邊框＋雕花角飾＋流光動態（無左上角花朵裝飾）。 */
 .game-card.rarity-legendary {
   border-width: 5px;
   outline: 5px double rgba(255, 240, 190, 1);
@@ -1159,60 +1159,6 @@ h2::after {
   background-size: 240% 100%;
   animation-duration: 3s;
 }
-/* 玫瑰：杯狀層疊圓瓣＋螺旋花心；枝蔓只垂落一次，不循環搖曳 */
-.legendary-rose {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 84px;
-  height: 126px;
-  z-index: 5;
-  pointer-events: none;
-  overflow: visible;
-  filter: drop-shadow(0 2px 6px rgba(60, 8, 24, 0.55));
-}
-.album-cell .legendary-rose { width: 72px; height: 108px; }
-.album-cell.is-locked .legendary-rose { filter: grayscale(0.85); opacity: 0.85; }
-.legendary-rose .rose-layer {
-  transform-box: view-box;
-  transform-origin: 42px 40px;
-  animation: rose-bloom-once 1.4s ease-out 1 forwards;
-}
-@keyframes rose-bloom-once {
-  from { transform: scale(0.55); opacity: 0.4; }
-  to { transform: scale(1); opacity: 1; }
-}
-.legendary-rose .rose-petal-outer { fill: #8e1f3f; stroke: #5d1228; stroke-width: 1.6; }
-.legendary-rose .rose-petal-mid { fill: #b92c52; stroke: #7d1f36; stroke-width: 1.5; }
-.legendary-rose .rose-petal-inner { fill: #d94f72; stroke: #9c2447; stroke-width: 1.4; }
-.legendary-rose .rose-center { fill: #e56b8c; stroke: #a82a4e; stroke-width: 1.4; }
-.legendary-rose .rose-spiral {
-  fill: none;
-  stroke: #7d1f36;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-.legendary-rose .rose-sepal { fill: #3e6b3a; stroke: #274d2c; stroke-width: 1.2; stroke-linejoin: round; }
-.legendary-rose .rose-leaf { fill: #4e7d46; stroke: #274d2c; stroke-width: 1.1; stroke-linejoin: round; }
-.legendary-rose .rose-leaf-vein { fill: none; stroke: rgba(220, 240, 200, 0.8); stroke-width: 0.9; stroke-linecap: round; }
-.legendary-rose .rose-vine {
-  transform-box: view-box;
-  transform-origin: 42px 62px;
-  animation: rose-vine-drop 1.8s ease-out 1 forwards;
-}
-@keyframes rose-vine-drop {
-  from { transform: translateY(-18px) rotate(-5deg); opacity: 0; }
-  to { transform: translateY(0) rotate(0deg); opacity: 1; }
-}
-.legendary-rose .rose-stem { fill: none; stroke: #3f6b3a; stroke-width: 2.8; stroke-linecap: round; }
-.legendary-rose .rose-stem-thin { stroke-width: 2; }
-.legendary-rose .rose-bud-petal { fill: #c93a5c; stroke: #7d1f36; stroke-width: 1.1; stroke-linejoin: round; }
-.legendary-rose .rose-bud-sepal { fill: #3e6b3a; stroke: #274d2c; stroke-width: 1; stroke-linejoin: round; }
-@media (prefers-reduced-motion: reduce) {
-  .legendary-rose .rose-layer,
-  .legendary-rose .rose-vine { animation: none; }
-}
-
 /* ===== 卡牌放大檢視（lightbox）===== */
 body.lightbox-open { overflow: hidden; }
 .album-cell.is-owned { cursor: zoom-in; }
@@ -1250,7 +1196,6 @@ body.lightbox-open { overflow: hidden; }
   pointer-events: auto;
 }
 .lightbox-card .game-card .card-line { display: none; }
-.lightbox-card .legendary-rose { width: 96px; height: 144px; }
 .lightbox-quote {
   margin: 0;
   text-align: center;
@@ -1363,4 +1308,82 @@ body.lightbox-open { overflow: hidden; }
   .draw-float.is-waiting::before,
   .draw-float.is-waiting .draw-back,
   .draw-float.is-waiting .draw-back-text { animation: none; }
+}
+
+/* ===== 傳說卡鎏金邊框（最終版，檔尾確保不被覆蓋）=====
+   取代左上角花朵：金屬鎏金漸層外框＋多層內環＋雕花角飾＋流光掃過。 */
+.game-card.rarity-legendary {
+  border: 6px solid transparent;
+  outline: 5px double rgba(255, 240, 190, 1);
+  outline-offset: -16px;
+  background:
+    linear-gradient(165deg, var(--card-a, #6b5b95), var(--card-b, #3a2b57)) padding-box,
+    conic-gradient(from 210deg, #7a4d0d, #b8860b, #f6d67c, #fff8dc, #d4af37, #8a5a12, #f6d67c, #fff3b0, #b8860b, #7a4d0d) border-box;
+  box-shadow:
+    0 0 0 1px rgba(90, 58, 8, 0.95),
+    0 0 0 3px rgba(246, 214, 124, 0.65),
+    0 0 0 4px rgba(122, 79, 18, 0.55),
+    0 0 38px rgba(255, 205, 92, 0.95),
+    0 0 90px rgba(217, 171, 74, 0.6),
+    inset 0 0 0 1px rgba(255, 248, 220, 0.75),
+    inset 0 0 0 6px rgba(122, 79, 18, 0.4),
+    inset 0 0 0 7px rgba(246, 214, 124, 0.55),
+    inset 0 0 48px rgba(255, 233, 168, 0.5);
+  animation: legendary-gilt-glow 2.6s ease-in-out infinite;
+}
+@keyframes legendary-gilt-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(90, 58, 8, 0.95),
+      0 0 0 3px rgba(246, 214, 124, 0.55),
+      0 0 0 4px rgba(122, 79, 18, 0.5),
+      0 0 28px rgba(255, 205, 92, 0.75),
+      0 0 64px rgba(217, 171, 74, 0.45),
+      inset 0 0 0 1px rgba(255, 248, 220, 0.65),
+      inset 0 0 0 6px rgba(122, 79, 18, 0.35),
+      inset 0 0 0 7px rgba(246, 214, 124, 0.45),
+      inset 0 0 38px rgba(255, 233, 168, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(90, 58, 8, 1),
+      0 0 0 3px rgba(255, 233, 168, 0.85),
+      0 0 0 4px rgba(122, 79, 18, 0.65),
+      0 0 48px rgba(255, 220, 130, 1),
+      0 0 104px rgba(217, 171, 74, 0.7),
+      inset 0 0 0 1px rgba(255, 248, 220, 0.9),
+      inset 0 0 0 6px rgba(122, 79, 18, 0.45),
+      inset 0 0 0 7px rgba(255, 233, 168, 0.7),
+      inset 0 0 56px rgba(255, 233, 168, 0.6);
+  }
+}
+.game-card.rarity-legendary::before {
+  inset: 7px;
+  border: 2px solid rgba(255, 240, 190, 1);
+  outline: 4px double rgba(212, 175, 55, 0.95);
+  outline-offset: 3px;
+  background:
+    var(--corner-gold-tl) left top / 48px 48px no-repeat,
+    var(--corner-gold-tr) right top / 48px 48px no-repeat,
+    var(--corner-gold-bl) left bottom / 48px 48px no-repeat,
+    var(--corner-gold-br) right bottom / 48px 48px no-repeat;
+  filter: drop-shadow(0 0 7px rgba(255, 215, 110, 0.9));
+  z-index: 3;
+}
+.album-cell .game-card.rarity-legendary::before {
+  background:
+    var(--corner-gold-tl) left top / 40px 40px no-repeat,
+    var(--corner-gold-tr) right top / 40px 40px no-repeat,
+    var(--corner-gold-bl) left bottom / 40px 40px no-repeat,
+    var(--corner-gold-br) right bottom / 40px 40px no-repeat;
+}
+.game-card.rarity-legendary::after {
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 240, 190, 0.42) 45%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 215, 110, 0.42) 55%, transparent 68%);
+  background-size: 240% 100%;
+  animation: legendary-sheen 3s ease-in-out infinite;
+  z-index: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-card.rarity-legendary,
+  .game-card.rarity-legendary::after { animation: none; }
 }
