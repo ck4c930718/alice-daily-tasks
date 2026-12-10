@@ -4,16 +4,16 @@
 /* ---------- 卡牌資料 ---------- */
 var RARITY_LABEL = { common: "普通", rare: "稀有", legendary: "傳說"};
 var RARITY_WEIGHTS = [
-{ rarity: "common", weight: 65},
-{ rarity: "rare", weight: 28},
-{ rarity: "legendary", weight: 7}
+{ rarity: "common", weight: 75},
+{ rarity: "rare", weight: 24.2},
+{ rarity: "legendary", weight: 0.8}
 ];
 
 var CARDS = [
 { id: "alice", name: "愛麗絲", en: "Alice", rarity: "legendary", symbol: "✦", a: "#7fb3d5", b: "#3a5a8c", line: "好奇心是最好的鑰匙，推開每一扇小門。", quote: "從昨天開始，我已經變了好幾次。"},
 { id: "white-rabbit", name: "白兔", en: "White Rabbit", rarity: "common", symbol: "◷", a: "#b8a888", b: "#6e5f43", line: "遲到了、遲到了！可是茶會總會等你一下下。", quote: "遲到了、遲到了！遲到得不得了！"},
 { id: "cheshire-cat", name: "柴郡貓", en: "Cheshire Cat", rarity: "rare", symbol: "☾", a: "#8e6cc8", b: "#4a2f7a", line: "笑容留下來，煩惱先消失，這也是一種本事。", quote: "我們都在這裡瘋了。我瘋了，你也瘋了。"},
-{ id: "mad-hatter", name: "瘋帽子", en: "Mad Hatter", rarity: "rare", symbol: "♛", a: "#c97b4a", b: "#7a3f1f", line: "為什麼烏鴉像寫字桌？先喝杯茶再慢慢想。", quote: "為什麼烏鴉像寫字桌？"},
+{ id: "mad-hatter", name: "瘋帽子", en: "Mad Hatter", rarity: "legendary", symbol: "♛", a: "#c97b4a", b: "#7a3f1f", line: "為什麼烏鴉像寫字桌？先喝杯茶再慢慢想。", quote: "為什麼烏鴉像寫字桌？"},
 { id: "march-hare", name: "三月兔", en: "March Hare", rarity: "common", symbol: "❀", a: "#a8b56b", b: "#5c6b34", line: "茶要趁熱，話要趁興，座位永遠可以再擠一個。", quote: "再喝一點茶吧。"},
 { id: "dormouse", name: "睡鼠", en: "Dormouse", rarity: "common", symbol: "☁", a: "#c9a0a8", b: "#7d5560", line: "先睡一小覺，夢裡的故事會自己長大。", quote: "糖漿井裡，住著三個小姊妹……"},
 { id: "queen-of-hearts", name: "紅心皇后", en: "Queen of Hearts", rarity: "legendary", symbol: "♛", a: "#d94f6a", b: "#7d1f36", line: "氣勢先到，規則隨後——但今天先把任務做完。", quote: "砍掉他的頭！"},
