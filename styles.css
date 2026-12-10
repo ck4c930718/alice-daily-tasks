@@ -982,3 +982,51 @@ h2::after {
 @media (max-width: 560px) {
   .footer { border-radius: 20px; }
 }
+
+/* ===== 羊皮紙捲質感（中間介面面板底色）=====
+   暖米黃漸層＋SVG 紙紋噪點＋柔和斑駁＋邊緣做舊暈染；
+   既有插圖底紋保留在最底層、壓得更淡，文字維持深色高對比。
+   歐風邊框與小角飾（.panel::before）不受影響。 */
+:root {
+  --parchment-noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.9%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220%200%200%200%200.45%200%200%200%200%200.32%200%200%200%200%200.15%200%200%200%200.07%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E");
+}
+.panel,
+#gate,
+#tab-tasks,
+#tab-draw,
+#tab-album,
+#tab-stories {
+  --panel-art: none;
+  background:
+    var(--parchment-noise),
+    radial-gradient(ellipse 55% 38% at 18% 12%, rgba(196, 154, 92, 0.16), transparent 70%),
+    radial-gradient(ellipse 48% 34% at 84% 78%, rgba(178, 132, 74, 0.15), transparent 70%),
+    radial-gradient(ellipse 36% 26% at 68% 18%, rgba(214, 176, 116, 0.13), transparent 70%),
+    radial-gradient(ellipse 120% 105% at 50% 42%, transparent 58%, rgba(150, 108, 54, 0.20) 88%, rgba(122, 84, 38, 0.34) 100%),
+    linear-gradient(180deg, rgba(250, 238, 205, 0.93), rgba(243, 226, 182, 0.94) 55%, rgba(236, 214, 166, 0.95)),
+    var(--panel-art);
+  background-size: 180px 180px, auto, auto, auto, auto, auto, cover;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, center;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  box-shadow:
+    0 0 0 1px rgba(122, 79, 18, 0.55),
+    0 14px 36px rgba(0, 0, 0, 0.38),
+    0 0 26px rgba(217, 171, 74, 0.35),
+    inset 0 0 0 1px rgba(255, 246, 207, 0.7),
+    inset 0 0 34px rgba(160, 116, 54, 0.28),
+    inset 0 0 90px rgba(140, 98, 44, 0.20);
+}
+#gate { --panel-art: url("assets/bg-rabbit-hole.webp"); }
+#tab-tasks { --panel-art: url("assets/bg-rabbit-hole.webp"); }
+#tab-draw,
+#tab-album { --panel-art: url("assets/bg-croquet-garden.webp"); }
+#tab-stories { --panel-art: url("assets/bg-storybook.webp"); }
+/* 故事章節小卡同步羊皮紙感（較淡，確保內文可讀） */
+.story-chapter {
+  background:
+    var(--parchment-noise),
+    radial-gradient(ellipse 120% 110% at 50% 40%, transparent 60%, rgba(150, 108, 54, 0.16) 100%),
+    linear-gradient(180deg, rgba(251, 242, 214, 0.96), rgba(244, 229, 190, 0.96));
+  background-size: 180px 180px, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat;
+}
