@@ -100,6 +100,7 @@ var saveTimer = null;
 var saveInFlight = false;
 var pollTimer = null;
 var drawing = false;
+var pendingFlip = null; // 已抽出、等待使用者手動翻開的卡
 var expandedStories = {};
 var selectedTaskIds = {}; // 本機選取狀態，不寫入共享同步資料
 
@@ -613,6 +614,89 @@ $("tab-credits").textContent = credits();
 $("btn-draw").disabled = credits() <= 0 || drawing;
 }
 
+/* 手動翻卡：抽卡後停在卡背，點一下或橫向滑動才翻開 */
+function setDrawHint(waiting) {
+var stage = $("draw-card");
+var text = $("draw-back-text");
+if (text) text.innerHTML = waiting ? "點一下或滑動<br>翻開" : "完成任務後<br>來翻開一張卡";
+stage.classList.toggle("is-awaiting-flip", waiting);
+if (stage.parentNode) stage.parentNode.classList.toggle("is-awaiting-flip", waiting);
+stage.tabIndex = waiting ? 0 : -1;
+if (waiting) stage.setAttribute("aria-label", "點一下或滑動翻開卡牌");
+else stage.removeAttribute("aria-label");
+}
+
+function revealPendingFlip(direction) {
+if (!pendingFlip || !pendingFlip.ready) return;
+var pending = pendingFlip;
+pendingFlip = null;
+setDrawHint(false);
+var stage = $("draw-card");
+var inner = stage.querySelector(".draw-card-inner");
+stage.classList.remove("is-dragging");
+if (stage.parentNode) stage.parentNode.classList.remove("is-dragging");
+if (pending.card.rarity === "legendary") stage.classList.add("is-legendary-draw");
+stage.classList.add("is-flipping");
+if (!pending.reduceMotion && direction < 0) {
+// 往左滑翻開：沿同方向轉到 -180 度，不回頭重轉。
+inner.style.transform = "rotateY(-180deg)";
+} else {
+inner.style.transform = "";
+}
+stage.classList.add("is-flipped");
+setTimeout(function () {
+stage.classList.remove("is-flipping");
+drawing = false;
+renderDraw();
+$("draw-result").textContent =
+"抽到了" + pending.card.name +
+(pending.isNew ? "，新卡入圖鑑！" : "，目前共收集 " + state.collection[pending.card.id] + " 張。");
+}, pending.reduceMotion ? 0 : 950);
+}
+
+(function setupManualFlip() {
+var stage = $("draw-card");
+if (!stage) return;
+var drag = null;
+function innerEl() { return stage.querySelector(".draw-card-inner"); }
+stage.addEventListener("pointerdown", function (e) {
+if (!pendingFlip || !pendingFlip.ready) return;
+drag = { id: e.pointerId, startX: e.clientX, dx: 0 };
+stage.classList.add("is-dragging");
+if (stage.parentNode) stage.parentNode.classList.add("is-dragging");
+try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+});
+stage.addEventListener("pointermove", function (e) {
+if (!drag || e.pointerId !== drag.id || !pendingFlip) return;
+drag.dx = e.clientX - drag.startX;
+if (pendingFlip.reduceMotion) return;
+var w = stage.offsetWidth || 270;
+var angle = Math.max(-170, Math.min(170, (drag.dx / w) * 180));
+innerEl().style.transform = "rotateY(" + angle + "deg)";
+});
+function endDrag(e, cancelled) {
+if (!drag || e.pointerId !== drag.id) return;
+var dx = drag.dx;
+drag = null;
+stage.classList.remove("is-dragging");
+if (stage.parentNode) stage.parentNode.classList.remove("is-dragging");
+if (cancelled) { innerEl().style.transform = ""; return; }
+var w = stage.offsetWidth || 270;
+if (Math.abs(dx) < 10) revealPendingFlip(1);
+else if (Math.abs(dx) >= w / 3) revealPendingFlip(dx < 0 ? -1 : 1);
+else innerEl().style.transform = ""; // 沒滑過門檻，彈回卡背
+}
+stage.addEventListener("pointerup", function (e) { endDrag(e, false); });
+stage.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+stage.addEventListener("keydown", function (e) {
+if (!pendingFlip || !pendingFlip.ready) return;
+if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+e.preventDefault();
+revealPendingFlip(1);
+}
+});
+})();
+
 $("btn-draw").addEventListener("click", function () {
 if (!state || drawing || credits() <= 0) return;
 drawing = true;
@@ -629,32 +713,27 @@ var front = $("draw-front");
 front.innerHTML = cardHTML(card, false);
 $("draw-result").textContent = "";
 stage.classList.remove("is-legendary-draw");
+stage.classList.remove("is-flipping");
 var reduceMotion = window.matchMedia &&
 window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var finishDraw = function () {
-stage.classList.remove("is-flipping");
-drawing = false;
-renderDraw();
-$("draw-result").textContent =
-"抽到了" + card.name +
-(isNew? "，新卡入圖鑑！": "，目前共收集 " + state.collection[card.id] + " 張。");
-};
-var flip = function () {
-if (card.rarity === "legendary") stage.classList.add("is-legendary-draw");
-stage.classList.add("is-flipping");
-stage.classList.add("is-flipped");
-setTimeout(finishDraw, reduceMotion? 0: 950);
-};
-if (reduceMotion) {
-// 減少動態效果：直接顯示正面，不翻轉。
-flip();
-} else if (stage.classList.contains("is-flipped")) {
-// 先翻回華麗卡背，停留一下再翻開新卡。
+pendingFlip = { card: card, isNew: isNew, reduceMotion: reduceMotion, ready: false };
+var inner = stage.querySelector(".draw-card-inner");
+inner.style.transform = "";
+if (!reduceMotion && stage.classList.contains("is-flipped")) {
+// 上一張已翻開：先翻回卡背，翻回後才可手動翻開新卡。
+setDrawHint(false);
 stage.classList.remove("is-flipped");
-setTimeout(flip, 950);
+setTimeout(function () {
+if (pendingFlip && pendingFlip.card === card) {
+pendingFlip.ready = true;
+setDrawHint(true);
+}
+}, 950);
 } else {
-// 先顯示卡背製造懸念，再自動 3D 翻開。
-requestAnimationFrame(function () { setTimeout(flip, 450);});
+// 停在卡背等待使用者點一下或滑動翻開，不自動翻。
+stage.classList.remove("is-flipped");
+pendingFlip.ready = true;
+setDrawHint(true);
 }
 });
 

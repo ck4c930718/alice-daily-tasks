@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+TC:wght@600;700;900&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261211k">
+<link rel="stylesheet" href="styles.css?v=20261211l">
 </head>
 <body>
 <!-- 仙境故事小圖示定義（全站共用，金色精緻線條） -->
@@ -159,11 +159,11 @@
         <p class="muted">可抽次數：<strong id="draw-credits">0</strong></p>
       </div>
       <div class="draw-stage">
-        <div id="draw-card" class="draw-card" aria-live="polite">
+        <div id="draw-card" class="draw-card" aria-live="polite" tabindex="-1">
           <div class="draw-card-inner">
             <div class="draw-face draw-back">
               <div class="card-back-pattern" aria-hidden="true"><svg width="22" height="22" class="story-icon" aria-hidden="true"><use href="#icon-key"></use></svg><svg width="22" height="22" class="story-icon" aria-hidden="true"><use href="#icon-teapot"></use></svg><svg width="22" height="22" class="story-icon" aria-hidden="true"><use href="#icon-rose"></use></svg></div>
-              <p>完成任務後<br>來翻開一張卡</p>
+              <p id="draw-back-text" class="draw-back-text">完成任務後<br>來翻開一張卡</p>
             </div>
             <div class="draw-face draw-front" id="draw-front"></div>
           </div>
@@ -198,7 +198,7 @@
   <footer class="footer muted small"><span class="footer-icons" aria-hidden="true"><svg width="16" height="16" class="story-icon" aria-hidden="true"><use href="#icon-teapot"></use></svg><svg width="16" height="16" class="story-icon" aria-hidden="true"><use href="#icon-rose"></use></svg></span><span id="footer-quote" class="footer-quote">願你今天的任務，都像茶會一樣順利。</span></footer>
 </div>
 
-<script src="config.js?v=20261211k"></script>
-<script src="app.js?v=20261211k"></script>
+<script src="config.js?v=20261211l"></script>
+<script src="app.js?v=20261211l"></script>
 </body>
 </html>
