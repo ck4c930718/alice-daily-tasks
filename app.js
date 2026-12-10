@@ -92,7 +92,6 @@ var config = window.ALICE_CONFIG || {};
 var SUPABASE_URL = (config.SUPABASE_URL || "").replace(/\/+$/, "");
 var SUPABASE_ANON_KEY = config.SUPABASE_ANON_KEY || "";
 var SHARED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-var AI_REPLY_ENDPOINT = (config.AI_REPLY_ENDPOINT || "").trim();
 
 var session = null; // { code, hash}
 var state = null;
@@ -102,6 +101,7 @@ var saveInFlight = false;
 var pollTimer = null;
 var drawing = false;
 var expandedStories = {};
+var selectedTaskIds = {}; // 本機選取狀態，不寫入共享同步資料
 
 function $(id) { return document.getElementById(id);}
 
@@ -357,7 +357,6 @@ function leaveRoom() {
 session = null;
 state = null;
 stopPolling();
-hideCharacterReply();
 try { sessionStorage.removeItem("alice-session");} catch (e) { /* 忽略 */}
 $("app").hidden = true;
 $("gate").hidden = false;
@@ -428,108 +427,6 @@ gateError(err.message || "加入房間失敗，請稍後再試。");
 
 $("btn-leave").addEventListener("click", leaveRoom);
 
-/* ---------- 人物回覆 ---------- */
-/* 完成任務時，隨機一位仙境人物依人設回應。
-   有設定 AI_REPLY_ENDPOINT 時呼叫 AI（金鑰只放在後端 Edge Function），
-   未設定或呼叫失敗時，使用 character-replies.js 的內建台詞。 */
-var replySeq = 0;
-var replyHideTimer = null;
-
-function hideCharacterReply() {
-  replySeq += 1;
-  if (replyHideTimer) clearTimeout(replyHideTimer);
-  replyHideTimer = null;
-  $("character-reply").hidden = true;
-}
-
-$("reply-close").addEventListener("click", hideCharacterReply);
-
-function showReplyCard(character, text, sourceLabel, loading) {
-  var card = CARD_BY_ID[character.id] || {};
-  var box = $("character-reply");
-  box.style.setProperty("--reply-a", card.a || "#6b5b95");
-  box.style.setProperty("--reply-b", card.b || "#3a2b57");
-  var avatar = $("reply-avatar");
-  avatar.textContent = card.symbol || "✦";
-  if (card.id) {
-    var avatarImg = document.createElement("img");
-    avatarImg.className = "reply-avatar-img";
-    avatarImg.src = "assets/cards/" + card.id + ".webp";
-    avatarImg.alt = "";
-    avatarImg.onerror = function () { avatarImg.remove(); };
-    avatar.appendChild(avatarImg);
-  }
-  $("reply-name").textContent = character.name;
-  $("reply-source").textContent = sourceLabel || "";
-  var textEl = $("reply-text");
-  textEl.textContent = text;
-  textEl.classList.toggle("is-loading", Boolean(loading));
-  box.hidden = false;
-}
-
-function scheduleReplyHide(seq) {
-  if (replyHideTimer) clearTimeout(replyHideTimer);
-  replyHideTimer = setTimeout(function () {
-    if (seq === replySeq) hideCharacterReply();
-  }, 14000);
-}
-
-function fetchAiReply(character, taskTitle) {
-  var headers = { "Content-Type": "application/json" };
-  if (SHARED) {
-    headers["apikey"] = SUPABASE_ANON_KEY;
-    headers["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
-  }
-  var controller = window.AbortController ? new AbortController() : null;
-  var timer = controller
-    ? setTimeout(function () { controller.abort(); }, 8000)
-    : null;
-  return fetch(AI_REPLY_ENDPOINT, {
-    method: "POST",
-    headers: headers,
-    body: JSON.stringify({
-      character: { id: character.id, name: character.name, persona: character.persona },
-      task: taskTitle
-    }),
-    signal: controller ? controller.signal : undefined
-  }).then(function (res) {
-    if (timer) clearTimeout(timer);
-    if (!res.ok) throw new Error("AI reply endpoint error: " + res.status);
-    return res.json();
-  }).then(function (data) {
-    var reply = data && typeof data.reply === "string" ? data.reply.trim() : "";
-    if (!reply) throw new Error("AI reply empty");
-    return reply.slice(0, 300);
-  }).catch(function (err) {
-    if (timer) clearTimeout(timer);
-    throw err;
-  });
-}
-
-function showCharacterReply(taskTitle) {
-  var replies = window.CharacterReplies;
-  if (!replies) return;
-  var character = replies.randomCharacter();
-  var seq = ++replySeq;
-
-  if (!AI_REPLY_ENDPOINT) {
-    showReplyCard(character, replies.localReply(character, taskTitle), "仙境台詞", false);
-    scheduleReplyHide(seq);
-    return;
-  }
-
-  showReplyCard(character, character.name + "正在想怎麼回你……", "AI 生成中", true);
-  fetchAiReply(character, taskTitle).then(function (reply) {
-    if (seq !== replySeq) return;
-    showReplyCard(character, reply, "AI 生成", false);
-    scheduleReplyHide(seq);
-  }).catch(function () {
-    if (seq !== replySeq) return;
-    showReplyCard(character, replies.localReply(character, taskTitle), "仙境台詞", false);
-    scheduleReplyHide(seq);
-  });
-}
-
 /* ---------- 分頁 ---------- */
 document.querySelectorAll(".tab").forEach(function (tab) {
 tab.addEventListener("click", function () {
@@ -561,27 +458,59 @@ renderAll();
 scheduleSave();
 });
 
-function toggleTask(id) {
+/* 勾選未完成任務只是選取（可複選），不立即完成，避免誤觸。 */
+function toggleTaskSelection(id) {
 var task = state.tasks.find(function (t) { return t.id === id;});
-if (!task) return;
-task.completed =!task.completed;
-if (task.completed) {
+if (!task || task.completed) return;
+if (selectedTaskIds[id]) delete selectedTaskIds[id];
+else selectedTaskIds[id] = true;
+renderTasks();
+}
+
+/* 清掉已不存在或已完成的選取（例如被刪除或同步消失）。 */
+function pruneSelectedTasks() {
+Object.keys(selectedTaskIds).forEach(function (id) {
+var task = state.tasks.find(function (t) { return t.id === id;});
+if (!task || task.completed) delete selectedTaskIds[id];
+});
+}
+
+/* 按下「以上任務已完成」才一次完成所有選取任務。 */
+function completeSelectedTasks() {
+if (!state) return;
+pruneSelectedTasks();
+var selected = state.tasks.filter(function (t) { return selectedTaskIds[t.id] && !t.completed;});
+if (!selected.length) { renderTasks(); return; }
+selected.forEach(function (task) {
+task.completed = true;
 task.completedDate = taipeiToday();
 if (!task.creditGranted) {
 task.creditGranted = true;
 state.totalCompletedEver += 1;
 }
-} else {
-task.completedDate = null;
-// 已發放的抽卡次數不收回，重新完成也不會重複發放，避免無限刷次數。
-}
+});
+selectedTaskIds = {};
 touch();
 renderAll();
 scheduleSave();
-if (task.completed) showCharacterReply(task.title);
+}
+
+$("btn-complete-selected").addEventListener("click", completeSelectedTasks);
+
+/* 已完成任務取消勾選即取消完成（維持原有行為）。 */
+function uncompleteTask(id) {
+var task = state.tasks.find(function (t) { return t.id === id;});
+if (!task || !task.completed) return;
+task.completed = false;
+task.completedDate = null;
+// 已發放的抽卡次數不收回，重新完成也不會重複發放，避免無限刷次數。
+touch();
+renderAll();
+scheduleSave();
 }
 
 function deleteTask(id) {
+delete selectedTaskIds[id];
 state.tasks = state.tasks.filter(function (t) { return t.id!== id;});
 touch();
 renderAll();
@@ -589,20 +518,25 @@ scheduleSave();
 }
 
 function renderTasks() {
+pruneSelectedTasks();
 var list = $("task-list");
 list.innerHTML = "";
 var done = 0;
 state.tasks.forEach(function (task) {
 if (task.completed) done += 1;
+var selected = Boolean(selectedTaskIds[task.id]);
 var li = document.createElement("li");
-li.className = "task-item" + (task.completed? " is-done": "");
+li.className = "task-item" + (task.completed? " is-done": "") + (selected? " is-selected": "");
 
 var check = document.createElement("input");
 check.type = "checkbox";
 check.className = "task-check";
-check.checked = task.completed;
-check.setAttribute("aria-label", "標記完成：" + task.title);
-check.addEventListener("change", function () { toggleTask(task.id);});
+check.checked = task.completed || selected;
+check.setAttribute("aria-label", task.completed? "取消完成：" + task.title: "選取任務：" + task.title);
+check.addEventListener("change", function () {
+if (task.completed) uncompleteTask(task.id);
+else toggleTaskSelection(task.id);
+});
 
 var title = document.createElement("span");
 title.className = "task-title";
@@ -623,6 +557,12 @@ $("task-empty").hidden = state.tasks.length > 0;
 $("task-progress").textContent = state.tasks.length
 ? "已完成 " + done + " / " + state.tasks.length + " 項"
 : "";
+var selectedCount = Object.keys(selectedTaskIds).length;
+var confirmBtn = $("btn-complete-selected");
+confirmBtn.disabled = selectedCount === 0;
+confirmBtn.textContent = selectedCount
+? "以上任務已完成（" + selectedCount + "）"
+: "以上任務已完成";
 }
 
 /* ---------- 抽卡 ---------- */
@@ -638,13 +578,21 @@ var pool = CARDS.filter(function (c) { return c.rarity === rarity;});
 return pool[Math.floor(Math.random() * pool.length)];
 }
 
+/* 花色改用精緻 SVG 圖示（定義在 index.html），不用 emoji 字元呈現。 */
+var SUIT_NAMES = { "♠": "spade", "♥": "heart", "♦": "diamond", "♣": "club" };
+function suitIcon(suitChar) {
+var name = SUIT_NAMES[suitChar];
+if (!name) return suitChar;
+return '<svg class="suit-icon suit-' + name + '" aria-hidden="true"><use href="#suit-' + name + '"></use></svg>';
+}
+
 function cardHTML(card, locked) {
 var art = locked
 ? '<div class="card-symbol" aria-hidden="true">？</div>'
-: '<div class="card-symbol" aria-hidden="true">' + card.symbol + "</div>" +
+: '<div class="card-symbol" aria-hidden="true">' + suitIcon(card.symbol) + "</div>" +
 '<img class="card-img" src="assets/cards/' + card.id + '.webp" alt="' + card.name + '立繪" loading="lazy" onerror="this.remove()">';
 return '<div class="game-card rarity-' + card.rarity + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
-'<div class="card-suit">' + card.suit + " " + card.suit + " " + card.suit + "</div>" +
+'<div class="card-suit">' + suitIcon(card.suit) + suitIcon(card.suit) + suitIcon(card.suit) + "</div>" +
 '<div class="card-art">' + art + "</div>" +
 '<div class="card-name">' + card.name + "</div>" +
 '<div class="card-rarity">' + RARITY_LABEL[card.rarity] + "</div>" +
@@ -673,21 +621,33 @@ var stage = $("draw-card");
 var front = $("draw-front");
 front.innerHTML = cardHTML(card, false);
 $("draw-result").textContent = "";
-var flip = function () {
-stage.classList.add("is-flipped");
-setTimeout(function () {
+stage.classList.remove("is-legendary-draw");
+var reduceMotion = window.matchMedia &&
+window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var finishDraw = function () {
+stage.classList.remove("is-flipping");
 drawing = false;
 renderDraw();
 $("draw-result").textContent =
 "抽到了" + card.name +
 (isNew? "，新卡入圖鑑！": "，目前共收集 " + state.collection[card.id] + " 張。");
-}, 900);
 };
-if (stage.classList.contains("is-flipped")) {
+var flip = function () {
+if (card.rarity === "legendary") stage.classList.add("is-legendary-draw");
+stage.classList.add("is-flipping");
+stage.classList.add("is-flipped");
+setTimeout(finishDraw, reduceMotion? 0: 950);
+};
+if (reduceMotion) {
+// 減少動態效果：直接顯示正面，不翻轉。
+flip();
+} else if (stage.classList.contains("is-flipped")) {
+// 先翻回華麗卡背，停留一下再翻開新卡。
 stage.classList.remove("is-flipped");
-setTimeout(flip, 480);
+setTimeout(flip, 950);
 } else {
-requestAnimationFrame(function () { setTimeout(flip, 60);});
+// 先顯示卡背製造懸念，再自動 3D 翻開。
+requestAnimationFrame(function () { setTimeout(flip, 450);});
 }
 });
 
