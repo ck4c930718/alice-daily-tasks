@@ -99,13 +99,56 @@ body {
 .panel {
   position: relative;
   background: linear-gradient(180deg, rgba(253, 248, 236, 0.96), rgba(246, 236, 212, 0.94));
-  border: 1px solid var(--gold-bright);
-  outline: 3px double rgba(185, 138, 47, 0.45);
-  outline-offset: -8px;
+  border: 2px solid var(--gold-bright);
+  outline: 4px double rgba(185, 138, 47, 0.65);
+  outline-offset: -10px;
   border-radius: var(--radius);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), inset 0 0 40px rgba(217, 171, 74, 0.12);
-  padding: 22px;
+  box-shadow:
+    0 0 0 1px rgba(122, 79, 18, 0.55),
+    0 14px 36px rgba(0, 0, 0, 0.38),
+    0 0 26px rgba(217, 171, 74, 0.35),
+    inset 0 0 0 1px rgba(255, 246, 207, 0.7),
+    inset 0 0 44px rgba(217, 171, 74, 0.16);
+  padding: 24px;
   margin-bottom: 16px;
+}
+/* 面板華麗金框：多層內框＋四角與邊中央寶石（比照傳奇卡質感，克制版） */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: calc(var(--radius) - 4px);
+  border: 1px solid rgba(217, 171, 74, 0.75);
+  outline: 3px double rgba(185, 138, 47, 0.4);
+  outline-offset: 2px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, #fffbe8 0 2px, #ffd76e 3px 5px, #9c6a16 6px 7px, transparent 8px) left 0 top 0 / 15px 15px no-repeat,
+    radial-gradient(circle at 50% 50%, #fffbe8 0 2px, #ffd76e 3px 5px, #9c6a16 6px 7px, transparent 8px) right 0 top 0 / 15px 15px no-repeat,
+    radial-gradient(circle at 50% 50%, #fffbe8 0 2px, #ffd76e 3px 5px, #9c6a16 6px 7px, transparent 8px) left 0 bottom 0 / 15px 15px no-repeat,
+    radial-gradient(circle at 50% 50%, #fffbe8 0 2px, #ffd76e 3px 5px, #9c6a16 6px 7px, transparent 8px) right 0 bottom 0 / 15px 15px no-repeat,
+    radial-gradient(circle at 50% 50%, #fffbe8 0 1.5px, #f6d67c 2.5px 4px, #9c6a16 5px 6px, transparent 7px) center top -1px / 13px 13px no-repeat,
+    radial-gradient(circle at 50% 50%, #fffbe8 0 1.5px, #f6d67c 2.5px 4px, #9c6a16 5px 6px, transparent 7px) center bottom -1px / 13px 13px no-repeat;
+  filter: drop-shadow(0 0 4px rgba(255, 215, 110, 0.65));
+}
+/* 面板柔和金色流光 */
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 240, 190, 0.13) 50%, transparent 58%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  animation: panel-sheen 7s ease-in-out infinite;
+}
+@keyframes panel-sheen {
+  0%, 60% { background-position: 130% 0; }
+  90%, 100% { background-position: -60% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel::after { animation: none; }
 }
 /* 各區塊的繪本插畫底紋（紙色遮罩確保文字可讀） */
 #gate {
@@ -130,15 +173,28 @@ body {
     url("assets/bg-storybook.webp") center / cover no-repeat;
 }
 
-h2 { margin: 0 0 8px; font-size: 1.3rem; letter-spacing: 0.05em; }
-h2::before { content: "❦ "; color: var(--gold); }
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+  color: var(--plum-deep);
+  text-shadow: 0 1px 0 rgba(255, 246, 207, 0.9), 0 0 14px rgba(217, 171, 74, 0.35);
+}
+h2::before {
+  content: "❦ ";
+  color: var(--gold);
+  text-shadow: 0 0 8px rgba(255, 215, 110, 0.8);
+}
 h2::after {
   content: "";
   display: block;
-  height: 3px;
-  margin-top: 6px;
+  height: 5px;
+  margin-top: 7px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--gold-bright), rgba(217, 171, 74, 0));
+  background:
+    radial-gradient(circle at 50% 50%, #fffbe8 0 1.5px, #ffd76e 2.5px 4px, transparent 5px) left 34px center / 11px 11px no-repeat,
+    linear-gradient(90deg, var(--gold), var(--gold-bright) 45%, rgba(217, 171, 74, 0)) center / 100% 2px no-repeat,
+    linear-gradient(90deg, rgba(185, 138, 47, 0.55), rgba(217, 171, 74, 0)) center bottom / 100% 1px no-repeat;
 }
 .muted { color: var(--ink-soft); line-height: 1.65; }
 .small { font-size: 0.88rem; }
@@ -619,7 +675,7 @@ h2::after {
   .page { padding: 14px 10px 40px; }
   .hero { padding: 26px 12px 22px; border-radius: 18px; }
   .hero-sub { border-radius: 16px; }
-  .panel { padding: 18px 16px; }
+  .panel { padding: 20px 18px; }
   .gate-actions .btn { flex: 1; }
   .album-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
 }
