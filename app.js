@@ -583,7 +583,7 @@ var SUIT_NAMES = { "♠": "spade", "♥": "heart", "♦": "diamond", "♣": "clu
 function suitIcon(suitChar) {
 var name = SUIT_NAMES[suitChar];
 if (!name) return suitChar;
-return '<svg class="suit-icon suit-' + name + '" aria-hidden="true"><use href="#suit-' + name + '"></use></svg>';
+return '<svg width="18" height="18" class="suit-icon suit-' + name + '" aria-hidden="true"><use href="#suit-' + name + '"></use></svg>';
 }
 
 function cardHTML(card, locked) {
@@ -728,6 +728,39 @@ renderDraw();
 renderAlbum();
 renderStories();
 }
+
+
+/* ---------- 頁尾隨機台詞：每次進入隨機一句，不連續重複 ---------- */
+var FOOTER_QUOTES = [
+"「我們都在這裡瘋了。」——柴郡貓",
+"「遲到了、遲到了！」——白兔",
+"「為什麼烏鴉像寫字桌？」——瘋帽子",
+"「砍掉他的頭！」——紅心皇后",
+"「如果你不知道要去哪裡，走哪條路都一樣。」——柴郡貓",
+"「我曾經相信過六件不可能的事。」——白皇后",
+"「你是誰？」——毛毛蟲先生",
+"「再喝一點茶吧。」——三月兔",
+"「從昨天開始，我已經變了好幾次。」——愛麗絲",
+"「時間不喜歡被浪費。」——瘋帽子",
+"「先想好要說什麼，再開口。」——紅心皇后",
+"「這裡的人都有點瘋，你也是，我也是。」——柴郡貓",
+"「睡鼠說，夢裡的故事會自己長大。」——睡鼠",
+"「好奇心會帶你去有趣的地方。」——愛麗絲",
+"「把白玫瑰塗成紅的，忙碌裡也要排整齊。」——紙牌人",
+"「願你今天的任務，都像茶會一樣順利。」"
+];
+(function showRandomQuote() {
+var el = $("footer-quote");
+if (!el) return;
+var last = null;
+try { last = sessionStorage.getItem("alice-last-quote"); } catch (e) { /* 忽略 */ }
+var idx = Math.floor(Math.random() * FOOTER_QUOTES.length);
+if (FOOTER_QUOTES.length > 1 && String(idx) === last) {
+idx = (idx + 1 + Math.floor(Math.random() * (FOOTER_QUOTES.length - 1))) % FOOTER_QUOTES.length;
+}
+el.textContent = FOOTER_QUOTES[idx];
+try { sessionStorage.setItem("alice-last-quote", String(idx)); } catch (e) { /* 忽略 */ }
+})();
 
 /* ---------- 啟動 ---------- */
 if (!SHARED) $("local-banner").hidden = false;

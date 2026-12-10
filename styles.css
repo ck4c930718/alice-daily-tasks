@@ -15,6 +15,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 button, input, select, textarea { font: inherit; }
 
@@ -68,15 +69,21 @@ body {
 .hero::after { right: 16px; transform: scaleX(-1); }
 .hero-suits {
   display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: center;
   gap: 16px;
   margin-bottom: 10px;
 }
-.hero-suits .suit-icon { width: 24px; height: 24px; }
+.hero-suits .suit-icon { width: 20px; height: 20px; max-width: 20px; max-height: 20px; }
 /* 精緻花色 SVG 圖示：金描邊＋深紫/酒紅漸層＋微光暈 */
 .suit-icon {
-  width: 1.15em;
-  height: 1.15em;
+  width: 18px;
+  height: 18px;
+  max-width: 72px;
+  max-height: 72px;
+  display: inline-block;
+  overflow: hidden;
   flex: 0 0 auto;
   vertical-align: -0.18em;
   stroke: #e8c877;
@@ -273,12 +280,19 @@ h2::after {
 .sync-status { color: var(--teal); font-size: 0.9rem; margin-left: 10px; }
 
 .tabs {
+  position: relative;
+  z-index: 5;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   margin-bottom: 16px;
 }
 .tab {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   font: inherit;
   cursor: pointer;
   flex: 1 1 auto;
@@ -404,8 +418,8 @@ h2::after {
   outline-offset: -10px;
   line-height: 1.8;
 }
-.card-back-pattern { display: flex; gap: 14px; }
-.card-back-pattern .suit-icon { width: 22px; height: 22px; }
+.card-back-pattern { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 14px; }
+.card-back-pattern .suit-icon { width: 20px; height: 20px; max-width: 20px; max-height: 20px; }
 .draw-front { transform: rotateY(180deg); }
 /* 翻轉時的光澤掃過 */
 .draw-face::after {
@@ -484,8 +498,8 @@ h2::after {
   background: linear-gradient(165deg, var(--card-a, #6b5b95), var(--card-b, #3a2b57));
 }
 .game-card .card-suit { display: flex; justify-content: center; gap: 12px; }
-.game-card .card-suit .suit-icon { width: 19px; height: 19px; }
-.game-card .card-symbol .suit-icon { width: 64px; height: 64px; }
+.game-card .card-suit .suit-icon { width: 18px; height: 18px; max-width: 18px; max-height: 18px; }
+.game-card .card-symbol .suit-icon { width: 56px; height: 56px; max-width: 56px; max-height: 56px; }
 .game-card .card-art {
   position: relative;
   flex: 1 1 auto;
@@ -598,8 +612,10 @@ h2::after {
   animation: legendary-sheen 3.8s ease-in-out infinite;
 }
 .game-card.rarity-legendary .card-suit .suit-icon {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
+  max-width: 20px;
+  max-height: 20px;
   stroke: #ffe9a8;
   filter: drop-shadow(0 0 7px rgba(255, 215, 110, 0.95)) drop-shadow(0 1px 4px rgba(0,0,0,0.45));
 }
@@ -762,7 +778,7 @@ h2::after {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   text-align: center;
   color: #fff6dd;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
@@ -773,8 +789,9 @@ h2::after {
   max-width: 34em;
   margin: 4px auto 0;
 }
-.footer-suits { display: inline-flex; gap: 8px; }
-.footer-suits .suit-icon { width: 17px; height: 17px; }
+.footer-suits { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 6px; flex: 0 0 auto; }
+.footer-suits .suit-icon { width: 16px; height: 16px; max-width: 16px; max-height: 16px; }
+.footer-quote { min-width: 0; overflow-wrap: break-word; }
 
 @media (max-width: 560px) {
   body { background-attachment: scroll; }
@@ -784,4 +801,7 @@ h2::after {
   .panel { padding: 20px 18px; }
   .gate-actions .btn { flex: 1; }
   .album-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+  .footer { gap: 7px; padding: 8px 12px; font-size: 0.82rem; border-radius: 20px; }
+  .footer-suits { gap: 4px; }
+  .footer-suits .suit-icon { width: 14px; height: 14px; max-width: 14px; max-height: 14px; }
 }
