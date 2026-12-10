@@ -1157,3 +1157,196 @@ h2::after {
   outline: 3px double rgba(216, 180, 255, 0.55);
   outline-offset: 2px;
 }
+
+/* ===== 傳說卡再華麗＋左上角綻放玫瑰 =====
+   多層金色雕花邊框、更明顯流光與光暈；玫瑰花瓣逐片綻放＋微微搖曳。 */
+.game-card.rarity-legendary {
+  border-width: 5px;
+  outline: 5px double rgba(255, 240, 190, 1);
+  outline-offset: -15px;
+  box-shadow:
+    0 0 0 1px rgba(122, 79, 18, 0.95),
+    0 0 0 3px rgba(246, 214, 124, 0.55),
+    0 0 36px rgba(255, 205, 92, 0.9),
+    0 0 84px rgba(217, 171, 74, 0.55),
+    inset 0 0 0 1px rgba(255, 246, 207, 0.65),
+    inset 0 0 0 5px rgba(122, 79, 18, 0.35),
+    inset 0 0 44px rgba(255, 233, 168, 0.45);
+}
+.game-card.rarity-legendary::before {
+  inset: 6px;
+  border: 2px solid rgba(255, 233, 168, 1);
+  outline: 4px double rgba(217, 171, 74, 0.9);
+  outline-offset: 3px;
+  background:
+    var(--corner-gold-tl) left top / 46px 46px no-repeat,
+    var(--corner-gold-tr) right top / 46px 46px no-repeat,
+    var(--corner-gold-bl) left bottom / 46px 46px no-repeat,
+    var(--corner-gold-br) right bottom / 46px 46px no-repeat;
+  filter: drop-shadow(0 0 6px rgba(255, 215, 110, 0.8));
+}
+.album-cell .game-card.rarity-legendary::before {
+  background:
+    var(--corner-gold-tl) left top / 38px 38px no-repeat,
+    var(--corner-gold-tr) right top / 38px 38px no-repeat,
+    var(--corner-gold-bl) left bottom / 38px 38px no-repeat,
+    var(--corner-gold-br) right bottom / 38px 38px no-repeat;
+}
+.game-card.rarity-legendary::after {
+  background: linear-gradient(115deg, transparent 34%, rgba(255, 240, 190, 0.38) 46%, rgba(255, 255, 255, 0.58) 51%, rgba(255, 240, 190, 0.38) 56%, transparent 68%);
+  background-size: 240% 100%;
+  animation-duration: 3s;
+}
+/* 綻放玫瑰：左上角小朵，不擋人物臉部 */
+.legendary-rose {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 56px;
+  height: 56px;
+  z-index: 5;
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px rgba(60, 8, 24, 0.55)) drop-shadow(0 0 9px rgba(255, 150, 170, 0.55));
+  animation: rose-sway 5.2s ease-in-out infinite;
+  transform-origin: 50% 88%;
+}
+.album-cell .legendary-rose { width: 46px; height: 46px; top: 5px; left: 5px; }
+.album-cell.is-locked .legendary-rose { filter: grayscale(0.85); opacity: 0.85; }
+.legendary-rose .rose-petal {
+  fill: url(#icon-grad-wine);
+  stroke: rgba(255, 233, 168, 0.9);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  transform-box: view-box;
+  transform-origin: 32px 30px;
+  animation: rose-bloom 5.2s ease-in-out infinite;
+}
+.legendary-rose .rose-leaf {
+  fill: url(#icon-grad-teal);
+  stroke: rgba(232, 200, 119, 0.85);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  transform-box: view-box;
+  transform-origin: 32px 38px;
+  animation: rose-leaf-sway 5.2s ease-in-out infinite;
+}
+.legendary-rose .rose-leaf-right { animation-delay: 0.5s; }
+.legendary-rose .rose-center {
+  fill: #c93a5c;
+  stroke: rgba(255, 233, 168, 0.95);
+  stroke-width: 1.1;
+  transform-box: view-box;
+  transform-origin: 32px 30px;
+  animation: rose-center-pulse 5.2s ease-in-out infinite;
+}
+.legendary-rose .rose-spiral {
+  fill: none;
+  stroke: rgba(255, 220, 230, 0.95);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+@keyframes rose-bloom {
+  0% { transform: scale(0.58) rotate(-14deg); opacity: 0.82; }
+  42% { transform: scale(1.06) rotate(3deg); opacity: 1; }
+  68% { transform: scale(1) rotate(-2deg); opacity: 1; }
+  100% { transform: scale(0.58) rotate(-14deg); opacity: 0.82; }
+}
+@keyframes rose-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes rose-leaf-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes rose-center-pulse {
+  0%, 100% { transform: scale(0.82); }
+  45%, 70% { transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .legendary-rose,
+  .legendary-rose .rose-petal,
+  .legendary-rose .rose-leaf,
+  .legendary-rose .rose-center { animation: none; }
+}
+
+/* ===== 卡牌放大檢視（lightbox）===== */
+body.lightbox-open { overflow: hidden; }
+.album-cell.is-owned { cursor: zoom-in; }
+.album-cell.is-owned:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: 3px;
+  border-radius: 18px;
+}
+.draw-card.is-flipped .draw-front { cursor: zoom-in; }
+.card-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  background: rgba(16, 10, 32, 0.88);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.card-lightbox[hidden] { display: none !important; }
+.lightbox-inner {
+  width: min(92vw, 400px);
+  max-height: 94dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  pointer-events: none;
+}
+.lightbox-card {
+  width: min(100%, calc(68dvh * 3 / 4.2));
+  aspect-ratio: 3 / 4.2;
+  pointer-events: auto;
+}
+.lightbox-card .game-card .card-line { display: none; }
+.lightbox-card .legendary-rose { width: 68px; height: 68px; }
+.lightbox-quote {
+  margin: 0;
+  text-align: center;
+  color: #fff6dd;
+  pointer-events: auto;
+}
+.lightbox-quote p {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+.lightbox-quote cite {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  color: rgba(255, 233, 168, 0.92);
+  font-size: 0.98rem;
+  letter-spacing: 0.12em;
+}
+.lightbox-close {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: 16px;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 233, 168, 0.9);
+  background: rgba(36, 26, 61, 0.85);
+  color: #ffe9a8;
+  font-size: 1.15rem;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+.lightbox-close:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: 2px;
+}

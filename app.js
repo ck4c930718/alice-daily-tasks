@@ -10,20 +10,20 @@ var RARITY_WEIGHTS = [
 ];
 
 var CARDS = [
-{ id: "alice", name: "愛麗絲", en: "Alice", rarity: "legendary", symbol: "✦", a: "#7fb3d5", b: "#3a5a8c", line: "好奇心是最好的鑰匙，推開每一扇小門。"},
-{ id: "white-rabbit", name: "白兔", en: "White Rabbit", rarity: "common", symbol: "◷", a: "#b8a888", b: "#6e5f43", line: "遲到了、遲到了！可是茶會總會等你一下下。"},
-{ id: "cheshire-cat", name: "柴郡貓", en: "Cheshire Cat", rarity: "rare", symbol: "☾", a: "#8e6cc8", b: "#4a2f7a", line: "笑容留下來，煩惱先消失，這也是一種本事。"},
-{ id: "mad-hatter", name: "瘋帽子", en: "Mad Hatter", rarity: "rare", symbol: "♛", a: "#c97b4a", b: "#7a3f1f", line: "為什麼烏鴉像寫字桌？先喝杯茶再慢慢想。"},
-{ id: "march-hare", name: "三月兔", en: "March Hare", rarity: "common", symbol: "❀", a: "#a8b56b", b: "#5c6b34", line: "茶要趁熱，話要趁興，座位永遠可以再擠一個。"},
-{ id: "dormouse", name: "睡鼠", en: "Dormouse", rarity: "common", symbol: "☁", a: "#c9a0a8", b: "#7d5560", line: "先睡一小覺，夢裡的故事會自己長大。"},
-{ id: "queen-of-hearts", name: "紅心皇后", en: "Queen of Hearts", rarity: "legendary", symbol: "♛", a: "#d94f6a", b: "#7d1f36", line: "氣勢先到，規則隨後——但今天先把任務做完。"},
-{ id: "knave-of-hearts", name: "紅心騎士", en: "Knave of Hearts", rarity: "common", symbol: "♞", a: "#c46a7d", b: "#74384a", line: "果撻是誰偷的？先完成手邊的事再查案。"},
-{ id: "white-queen", name: "白皇后", en: "White Queen", rarity: "rare", symbol: "♜", a: "#d8cfc0", b: "#8a7d68", line: "相信不可能的事，每天練習六件就好。"},
-{ id: "drink-me", name: "「喝我」藥水", en: "Drink Me", rarity: "rare", symbol: "⚗", a: "#5aa7a0", b: "#245e5a", line: "小小一口，世界忽然變得好大好大。"},
-{ id: "eat-me", name: "「吃我」蛋糕", en: "Eat Me", rarity: "common", symbol: "✿", a: "#e0a458", b: "#96622a", line: "咬一口葡萄乾蛋糕，個子跟勇氣一起長高。"},
-{ id: "caterpillar", name: "毛毛蟲先生", en: "Caterpillar", rarity: "rare", symbol: "☙", a: "#6fa287", b: "#33523f", line: "抽著水煙慢慢說：你，到底是誰？"},
-{ id: "flamingo", name: "火鶴", en: "Flamingo", rarity: "rare", symbol: "♟", a: "#e58aa5", b: "#9c4a63", line: "被當成球棍也要優雅，脖子彎得剛剛好。"},
-{ id: "card-soldier", name: "紙牌人", en: "Card Soldier", rarity: "common", symbol: "✦", a: "#9aa3b5", b: "#4c5468", line: "把白玫瑰塗成紅的，忙碌裡也要排整齊。"}
+{ id: "alice", name: "愛麗絲", en: "Alice", rarity: "legendary", symbol: "✦", a: "#7fb3d5", b: "#3a5a8c", line: "好奇心是最好的鑰匙，推開每一扇小門。", quote: "從昨天開始，我已經變了好幾次。"},
+{ id: "white-rabbit", name: "白兔", en: "White Rabbit", rarity: "common", symbol: "◷", a: "#b8a888", b: "#6e5f43", line: "遲到了、遲到了！可是茶會總會等你一下下。", quote: "遲到了、遲到了！遲到得不得了！"},
+{ id: "cheshire-cat", name: "柴郡貓", en: "Cheshire Cat", rarity: "rare", symbol: "☾", a: "#8e6cc8", b: "#4a2f7a", line: "笑容留下來，煩惱先消失，這也是一種本事。", quote: "我們都在這裡瘋了。我瘋了，你也瘋了。"},
+{ id: "mad-hatter", name: "瘋帽子", en: "Mad Hatter", rarity: "rare", symbol: "♛", a: "#c97b4a", b: "#7a3f1f", line: "為什麼烏鴉像寫字桌？先喝杯茶再慢慢想。", quote: "為什麼烏鴉像寫字桌？"},
+{ id: "march-hare", name: "三月兔", en: "March Hare", rarity: "common", symbol: "❀", a: "#a8b56b", b: "#5c6b34", line: "茶要趁熱，話要趁興，座位永遠可以再擠一個。", quote: "再喝一點茶吧。"},
+{ id: "dormouse", name: "睡鼠", en: "Dormouse", rarity: "common", symbol: "☁", a: "#c9a0a8", b: "#7d5560", line: "先睡一小覺，夢裡的故事會自己長大。", quote: "糖漿井裡，住著三個小姊妹……"},
+{ id: "queen-of-hearts", name: "紅心皇后", en: "Queen of Hearts", rarity: "legendary", symbol: "♛", a: "#d94f6a", b: "#7d1f36", line: "氣勢先到，規則隨後——但今天先把任務做完。", quote: "砍掉他的頭！"},
+{ id: "knave-of-hearts", name: "紅心騎士", en: "Knave of Hearts", rarity: "common", symbol: "♞", a: "#c46a7d", b: "#74384a", line: "果撻是誰偷的？先完成手邊的事再查案。", quote: "那些果撻，不是我偷的！"},
+{ id: "white-queen", name: "白皇后", en: "White Queen", rarity: "rare", symbol: "♜", a: "#d8cfc0", b: "#8a7d68", line: "相信不可能的事，每天練習六件就好。", quote: "我能在早餐前，相信六件不可能的事。"},
+{ id: "drink-me", name: "「喝我」藥水", en: "Drink Me", rarity: "rare", symbol: "⚗", a: "#5aa7a0", b: "#245e5a", line: "小小一口，世界忽然變得好大好大。", quote: "喝我。"},
+{ id: "eat-me", name: "「吃我」蛋糕", en: "Eat Me", rarity: "common", symbol: "✿", a: "#e0a458", b: "#96622a", line: "咬一口葡萄乾蛋糕，個子跟勇氣一起長高。", quote: "吃我。"},
+{ id: "caterpillar", name: "毛毛蟲先生", en: "Caterpillar", rarity: "rare", symbol: "☙", a: "#6fa287", b: "#33523f", line: "抽著水煙慢慢說：你，到底是誰？", quote: "你是誰？"},
+{ id: "flamingo", name: "火鶴", en: "Flamingo", rarity: "rare", symbol: "♟", a: "#e58aa5", b: "#9c4a63", line: "被當成球棍也要優雅，脖子彎得剛剛好。", quote: "被當作球棍，也要保持優雅。"},
+{ id: "card-soldier", name: "紙牌人", en: "Card Soldier", rarity: "common", symbol: "✦", a: "#9aa3b5", b: "#4c5468", line: "把白玫瑰塗成紅的，忙碌裡也要排整齊。", quote: "我們正在把白玫瑰塗成紅色！"}
 ];
 var CARD_BY_ID = {};
 CARDS.forEach(function (c) { CARD_BY_ID[c.id] = c;});
@@ -101,6 +101,8 @@ var saveInFlight = false;
 var pollTimer = null;
 var drawing = false;
 var pendingFlip = null; // 已抽出、等待使用者手動翻開的卡
+var lastDrawnCard = null; // 已翻開、可點擊放大的抽卡結果
+var suppressDrawClickUntil = 0;
 var expandedStories = {};
 var selectedTaskIds = {}; // 本機選取狀態，不寫入共享同步資料
 
@@ -592,12 +594,30 @@ var name = CARD_ICONS[card.id] || "key";
 return '<svg width="18" height="18" class="story-icon" aria-hidden="true"><use href="#icon-' + name + '"></use></svg>';
 }
 
+
+/* 傳說卡左上角綻放玫瑰（SVG 花瓣逐片綻放，動畫在 styles.css） */
+function legendaryRose() {
+var petals = "";
+var angles = [0, 60, 120, 180, 240, 300];
+for (var i = 0; i < angles.length; i++) {
+petals += '<g transform="rotate(' + angles[i] + ' 32 30)"><path class="rose-petal" style="animation-delay:' + (i * 0.28) + 's" d="M32 31 C24.5 23 25.5 11.5 32 6.5 C38.5 11.5 39.5 23 32 31 Z"/></g>';
+}
+return '<svg class="legendary-rose" viewBox="0 0 64 64" aria-hidden="true">' +
+'<path class="rose-leaf rose-leaf-left" d="M29 40 C19 42 12 38 8.5 29.5 C17 28.5 25 32 29 40 Z"/>' +
+'<path class="rose-leaf rose-leaf-right" d="M35 41 C44 45 52 43 57 36 C49 33.5 40 35.5 35 41 Z"/>' +
+petals +
+'<circle class="rose-center" cx="32" cy="30" r="6.2"/>' +
+'<path class="rose-spiral" d="M28.5 30.5c.5-2.6 4-3.6 6-1.8 1.8 1.6.7 4.6-1.7 5-2 .3-3.4-1.4-2.7-3"/>' +
+"</svg>";
+}
+
 function cardHTML(card, locked) {
 var art = locked
 ? '<div class="card-symbol" aria-hidden="true">？</div>'
 : '<div class="card-symbol" aria-hidden="true">' + storyIcon(card) + "</div>" +
 '<img class="card-img" src="assets/cards/' + card.id + '.webp" alt="' + card.name + '立繪" loading="lazy" onerror="this.remove()">';
 return '<div class="game-card rarity-' + card.rarity + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
+(card.rarity === "legendary" ? legendaryRose() : "") +
 '<div class="card-ornament" aria-hidden="true">' + storyIcon(card) + "</div>" +
 '<div class="card-art">' + art + "</div>" +
 '<div class="card-caption">' +
@@ -630,6 +650,7 @@ function revealPendingFlip(direction) {
 if (!pendingFlip || !pendingFlip.ready) return;
 var pending = pendingFlip;
 pendingFlip = null;
+suppressDrawClickUntil = Date.now() + 700;
 setDrawHint(false);
 var stage = $("draw-card");
 var inner = stage.querySelector(".draw-card-inner");
@@ -647,6 +668,7 @@ stage.classList.add("is-flipped");
 setTimeout(function () {
 stage.classList.remove("is-flipping");
 drawing = false;
+lastDrawnCard = pending.card;
 renderDraw();
 $("draw-result").textContent =
 "抽到了" + pending.card.name +
@@ -700,6 +722,7 @@ revealPendingFlip(1);
 $("btn-draw").addEventListener("click", function () {
 if (!state || drawing || credits() <= 0) return;
 drawing = true;
+lastDrawnCard = null;
 state.drawsUsed += 1;
 var card = pickCard();
 var isNew =!state.collection[card.id];
@@ -746,7 +769,19 @@ CARDS.forEach(function (card) {
 var count = state.collection[card.id] || 0;
 if (count > 0) ownedKinds += 1;
 var cell = document.createElement("div");
-cell.className = "album-cell" + (count > 0? "": " is-locked");
+cell.className = "album-cell" + (count > 0? " is-owned": " is-locked");
+if (count > 0) {
+cell.setAttribute("role", "button");
+cell.tabIndex = 0;
+cell.setAttribute("aria-label", "放大觀看" + card.name);
+cell.title = "點擊放大觀看";
+(function (c) {
+cell.addEventListener("click", function () { openCardLightbox(c); });
+cell.addEventListener("keydown", function (e) {
+if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCardLightbox(c); }
+});
+})(card);
+}
 cell.innerHTML = cardHTML(card, count === 0) +
 (count > 0? '<span class="card-count">× ' + count + "</span>": "");
 grid.appendChild(cell);
@@ -806,6 +841,48 @@ renderStories();
 
 $("story-progress").textContent = "已解鎖 " + unlockedCount + " / " + CHAPTERS.length + " 章";
 }
+
+
+/* ---------- 卡牌放大檢視 ---------- */
+function openCardLightbox(card) {
+var box = $("card-lightbox");
+if (!box || !card) return;
+$("lightbox-card").innerHTML = cardHTML(card, false);
+$("lightbox-quote-text").textContent = "「" + (card.quote || card.line) + "」";
+$("lightbox-quote-name").textContent = "——" + card.name;
+box.hidden = false;
+document.body.classList.add("lightbox-open");
+var closeBtn = $("lightbox-close");
+if (closeBtn) closeBtn.focus();
+}
+function closeCardLightbox() {
+var box = $("card-lightbox");
+if (!box || box.hidden) return;
+box.hidden = true;
+$("lightbox-card").innerHTML = "";
+document.body.classList.remove("lightbox-open");
+}
+(function setupLightbox() {
+var box = $("card-lightbox");
+if (!box) return;
+$("lightbox-close").addEventListener("click", closeCardLightbox);
+box.addEventListener("click", function (e) {
+if (e.target === box) closeCardLightbox();
+});
+document.addEventListener("keydown", function (e) {
+if (e.key === "Escape") closeCardLightbox();
+});
+/* 抽卡翻開後點擊卡面放大（翻開瞬間的 click 不觸發） */
+var stage = $("draw-card");
+if (stage) {
+stage.addEventListener("click", function () {
+if (pendingFlip || drawing || !lastDrawnCard) return;
+if (Date.now() < suppressDrawClickUntil) return;
+if (!stage.classList.contains("is-flipped")) return;
+openCardLightbox(lastDrawnCard);
+});
+}
+})();
 
 function renderAll() {
 if (!state) return;
