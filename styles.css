@@ -845,10 +845,10 @@ h2::after {
   border-color: rgba(138, 90, 36, 0.8);
   outline: 3px double rgba(138, 90, 36, 0.45);
   background:
-    var(--corner-bronze-tl) left top / 74px 74px no-repeat,
-    var(--corner-bronze-tr) right top / 74px 74px no-repeat,
-    var(--corner-bronze-bl) left bottom / 74px 74px no-repeat,
-    var(--corner-bronze-br) right bottom / 74px 74px no-repeat;
+    var(--corner-bronze-tl) left top / 38px 38px no-repeat,
+    var(--corner-bronze-tr) right top / 38px 38px no-repeat,
+    var(--corner-bronze-bl) left bottom / 38px 38px no-repeat,
+    var(--corner-bronze-br) right bottom / 38px 38px no-repeat;
   filter: none;
 }
 .banner {
@@ -871,10 +871,10 @@ h2::after {
   border: 1px solid rgba(232, 200, 119, 0.75);
   border-radius: 17px;
   background:
-    var(--corner-pale-tl) left top / 86px 86px no-repeat,
-    var(--corner-pale-tr) right top / 86px 86px no-repeat,
-    var(--corner-pale-bl) left bottom / 86px 86px no-repeat,
-    var(--corner-pale-br) right bottom / 86px 86px no-repeat;
+    var(--corner-pale-tl) left top / 44px 44px no-repeat,
+    var(--corner-pale-tr) right top / 44px 44px no-repeat,
+    var(--corner-pale-bl) left bottom / 44px 44px no-repeat,
+    var(--corner-pale-br) right bottom / 44px 44px no-repeat;
 }
 .hero::after {
   inset: 11px;
@@ -902,11 +902,11 @@ h2::after {
   border-radius: 9px;
   pointer-events: none;
   background:
-    var(--corner-bronze-tl) left top / 50px 50px no-repeat,
-    var(--corner-bronze-tr) right top / 50px 50px no-repeat,
-    var(--corner-bronze-bl) left bottom / 50px 50px no-repeat,
-    var(--corner-bronze-br) right bottom / 50px 50px no-repeat;
-  opacity: 0.95;
+    var(--corner-bronze-tl) left top / 26px 26px no-repeat,
+    var(--corner-bronze-tr) right top / 26px 26px no-repeat,
+    var(--corner-bronze-bl) left bottom / 26px 26px no-repeat,
+    var(--corner-bronze-br) right bottom / 26px 26px no-repeat;
+  opacity: 0.85;
 }
 .draw-back::before {
   content: "";
@@ -916,10 +916,10 @@ h2::after {
   border-radius: 13px;
   pointer-events: none;
   background:
-    var(--corner-pale-tl) left top / 66px 66px no-repeat,
-    var(--corner-pale-tr) right top / 66px 66px no-repeat,
-    var(--corner-pale-bl) left bottom / 66px 66px no-repeat,
-    var(--corner-pale-br) right bottom / 66px 66px no-repeat;
+    var(--corner-pale-tl) left top / 34px 34px no-repeat,
+    var(--corner-pale-tr) right top / 34px 34px no-repeat,
+    var(--corner-pale-bl) left bottom / 34px 34px no-repeat,
+    var(--corner-pale-br) right bottom / 34px 34px no-repeat;
 }
 .footer {
   position: relative;
@@ -935,10 +935,10 @@ h2::after {
   border-radius: 18px;
   pointer-events: none;
   background:
-    var(--corner-pale-tl) left top / 42px 42px no-repeat,
-    var(--corner-pale-tr) right top / 42px 42px no-repeat,
-    var(--corner-pale-bl) left bottom / 42px 42px no-repeat,
-    var(--corner-pale-br) right bottom / 42px 42px no-repeat;
+    var(--corner-pale-tl) left top / 22px 22px no-repeat,
+    var(--corner-pale-tr) right top / 22px 22px no-repeat,
+    var(--corner-pale-bl) left bottom / 22px 22px no-repeat,
+    var(--corner-pale-br) right bottom / 22px 22px no-repeat;
   opacity: 1;
 }
 /* 卡牌：普通小角飾、稀有銀紫角飾、傳奇華麗金角飾，圓角維持不變 */
@@ -951,10 +951,10 @@ h2::after {
   pointer-events: none;
   z-index: 2;
   background:
-    var(--corner-bronze-tl) left top / 38px 38px no-repeat,
-    var(--corner-bronze-tr) right top / 38px 38px no-repeat,
-    var(--corner-bronze-bl) left bottom / 38px 38px no-repeat,
-    var(--corner-bronze-br) right bottom / 38px 38px no-repeat;
+    var(--corner-bronze-tl) left top / 20px 20px no-repeat,
+    var(--corner-bronze-tr) right top / 20px 20px no-repeat,
+    var(--corner-bronze-bl) left bottom / 20px 20px no-repeat,
+    var(--corner-bronze-br) right bottom / 20px 20px no-repeat;
   opacity: 0.65;
 }
 .game-card.rarity-rare::before {
@@ -965,18 +965,18 @@ h2::after {
   pointer-events: none;
   z-index: 2;
   background:
-    var(--corner-silver-tl) left top / 50px 50px no-repeat,
-    var(--corner-silver-tr) right top / 50px 50px no-repeat,
-    var(--corner-silver-bl) left bottom / 50px 50px no-repeat,
-    var(--corner-silver-br) right bottom / 50px 50px no-repeat;
+    var(--corner-silver-tl) left top / 26px 26px no-repeat,
+    var(--corner-silver-tr) right top / 26px 26px no-repeat,
+    var(--corner-silver-bl) left bottom / 26px 26px no-repeat,
+    var(--corner-silver-br) right bottom / 26px 26px no-repeat;
   opacity: 1;
 }
 .game-card.rarity-legendary::before {
   background:
-    var(--corner-gold-tl) left top / 66px 66px no-repeat,
-    var(--corner-gold-tr) right top / 66px 66px no-repeat,
-    var(--corner-gold-bl) left bottom / 66px 66px no-repeat,
-    var(--corner-gold-br) right bottom / 66px 66px no-repeat;
+    var(--corner-gold-tl) left top / 34px 34px no-repeat,
+    var(--corner-gold-tr) right top / 34px 34px no-repeat,
+    var(--corner-gold-bl) left bottom / 34px 34px no-repeat,
+    var(--corner-gold-br) right bottom / 34px 34px no-repeat;
   filter: drop-shadow(0 0 4px rgba(255, 215, 110, 0.55));
 }
 @media (max-width: 560px) {
