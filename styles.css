@@ -537,7 +537,17 @@ h2::after {
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
 }
 .game-card .card-name { font-size: 1.35rem; font-weight: 900; letter-spacing: 0.08em; }
-.game-card .card-rarity { margin-top: 4px; font-size: 0.9rem; letter-spacing: 0.3em; }
+.game-card .card-name-en {
+  margin-top: 1px;
+  font-family: "Great Vibes", "Snell Roundhand", cursive;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: rgba(255, 246, 220, 0.96);
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.game-card .card-rarity { margin-top: 3px; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.3em; text-indent: 0.3em; }
 .game-card .card-line { margin-top: 10px; font-size: 0.92rem; line-height: 1.65; opacity: 0.95; }
 /* 稀有度分級：普通樸素、稀有銀紫、傳奇金色多層雕花＋光暈動效 */
 .game-card { position: relative; }
@@ -549,7 +559,10 @@ h2::after {
   box-shadow: none;
 }
 .game-card.rarity-common .card-art { border-width: 1px; border-color: rgba(255,255,255,0.45); outline: none; box-shadow: none; }
-.game-card.rarity-common .card-rarity { opacity: 0.75; }
+.game-card.rarity-common .card-rarity {
+  color: #b7dcc0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
 .game-card.rarity-rare {
   border-width: 2px;
   border-color: #e3b7d4;
@@ -558,7 +571,13 @@ h2::after {
   box-shadow: 0 0 16px rgba(180, 130, 220, 0.55), inset 0 0 24px rgba(255, 220, 240, 0.25);
 }
 .game-card.rarity-rare .card-art { border-color: rgba(227, 183, 212, 0.95); box-shadow: 0 0 12px rgba(216,180,255,0.45), inset 0 0 20px rgba(0,0,0,0.3); }
-.game-card.rarity-rare .card-rarity { color: #f3d9ff; }
+.game-card.rarity-rare .card-rarity {
+  background: linear-gradient(180deg, #f6e8ff, #d3a6ff 55%, #a678e8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 4px rgba(40, 10, 70, 0.65));
+}
 /* 傳奇：超級無敵華麗——金屬流光外框＋多層雕花內框＋寶石＋掃光＋牌匾卡名 */
 .game-card.rarity-legendary {
   border: 4px solid transparent;
@@ -726,11 +745,13 @@ h2::after {
 .album-cell .game-card { padding: 12px 10px; }
 .album-cell .game-card .card-symbol { font-size: 2.9rem; }
 .album-cell .game-card .card-name { font-size: 1.05rem; }
+.album-cell .game-card .card-name-en { font-size: clamp(1.05rem, 5.4vw, 1.28rem); }
 .album-cell .game-card .card-line { display: none; }
 .album-cell.is-locked .game-card {
   background: linear-gradient(165deg, #8d84a3, #55496e);
-  filter: grayscale(0.7);
-  opacity: 0.75;
+  /* 灰階降低，讓未收藏卡的稀有等級顏色仍可區分 */
+  filter: grayscale(0.42);
+  opacity: 0.85;
 }
 .card-count {
   position: absolute;

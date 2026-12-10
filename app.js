@@ -10,20 +10,20 @@ var RARITY_WEIGHTS = [
 ];
 
 var CARDS = [
-{ id: "alice", name: "愛麗絲", rarity: "legendary", symbol: "✦", a: "#7fb3d5", b: "#3a5a8c", line: "好奇心是最好的鑰匙，推開每一扇小門。"},
-{ id: "white-rabbit", name: "白兔", rarity: "common", symbol: "◷", a: "#b8a888", b: "#6e5f43", line: "遲到了、遲到了！可是茶會總會等你一下下。"},
-{ id: "cheshire-cat", name: "柴郡貓", rarity: "rare", symbol: "☾", a: "#8e6cc8", b: "#4a2f7a", line: "笑容留下來，煩惱先消失，這也是一種本事。"},
-{ id: "mad-hatter", name: "瘋帽子", rarity: "rare", symbol: "♛", a: "#c97b4a", b: "#7a3f1f", line: "為什麼烏鴉像寫字桌？先喝杯茶再慢慢想。"},
-{ id: "march-hare", name: "三月兔", rarity: "common", symbol: "❀", a: "#a8b56b", b: "#5c6b34", line: "茶要趁熱，話要趁興，座位永遠可以再擠一個。"},
-{ id: "dormouse", name: "睡鼠", rarity: "common", symbol: "☁", a: "#c9a0a8", b: "#7d5560", line: "先睡一小覺，夢裡的故事會自己長大。"},
-{ id: "queen-of-hearts", name: "紅心皇后", rarity: "legendary", symbol: "♛", a: "#d94f6a", b: "#7d1f36", line: "氣勢先到，規則隨後——但今天先把任務做完。"},
-{ id: "knave-of-hearts", name: "紅心騎士", rarity: "common", symbol: "♞", a: "#c46a7d", b: "#74384a", line: "果撻是誰偷的？先完成手邊的事再查案。"},
-{ id: "white-queen", name: "白皇后", rarity: "rare", symbol: "♜", a: "#d8cfc0", b: "#8a7d68", line: "相信不可能的事，每天練習六件就好。"},
-{ id: "drink-me", name: "「喝我」藥水", rarity: "rare", symbol: "⚗", a: "#5aa7a0", b: "#245e5a", line: "小小一口，世界忽然變得好大好大。"},
-{ id: "eat-me", name: "「吃我」蛋糕", rarity: "common", symbol: "✿", a: "#e0a458", b: "#96622a", line: "咬一口葡萄乾蛋糕，個子跟勇氣一起長高。"},
-{ id: "caterpillar", name: "毛毛蟲先生", rarity: "rare", symbol: "☙", a: "#6fa287", b: "#33523f", line: "抽著水煙慢慢說：你，到底是誰？"},
-{ id: "flamingo", name: "火鶴", rarity: "rare", symbol: "♟", a: "#e58aa5", b: "#9c4a63", line: "被當成球棍也要優雅，脖子彎得剛剛好。"},
-{ id: "card-soldier", name: "紙牌人", rarity: "common", symbol: "✦", a: "#9aa3b5", b: "#4c5468", line: "把白玫瑰塗成紅的，忙碌裡也要排整齊。"}
+{ id: "alice", name: "愛麗絲", en: "Alice", rarity: "legendary", symbol: "✦", a: "#7fb3d5", b: "#3a5a8c", line: "好奇心是最好的鑰匙，推開每一扇小門。"},
+{ id: "white-rabbit", name: "白兔", en: "White Rabbit", rarity: "common", symbol: "◷", a: "#b8a888", b: "#6e5f43", line: "遲到了、遲到了！可是茶會總會等你一下下。"},
+{ id: "cheshire-cat", name: "柴郡貓", en: "Cheshire Cat", rarity: "rare", symbol: "☾", a: "#8e6cc8", b: "#4a2f7a", line: "笑容留下來，煩惱先消失，這也是一種本事。"},
+{ id: "mad-hatter", name: "瘋帽子", en: "Mad Hatter", rarity: "rare", symbol: "♛", a: "#c97b4a", b: "#7a3f1f", line: "為什麼烏鴉像寫字桌？先喝杯茶再慢慢想。"},
+{ id: "march-hare", name: "三月兔", en: "March Hare", rarity: "common", symbol: "❀", a: "#a8b56b", b: "#5c6b34", line: "茶要趁熱，話要趁興，座位永遠可以再擠一個。"},
+{ id: "dormouse", name: "睡鼠", en: "Dormouse", rarity: "common", symbol: "☁", a: "#c9a0a8", b: "#7d5560", line: "先睡一小覺，夢裡的故事會自己長大。"},
+{ id: "queen-of-hearts", name: "紅心皇后", en: "Queen of Hearts", rarity: "legendary", symbol: "♛", a: "#d94f6a", b: "#7d1f36", line: "氣勢先到，規則隨後——但今天先把任務做完。"},
+{ id: "knave-of-hearts", name: "紅心騎士", en: "Knave of Hearts", rarity: "common", symbol: "♞", a: "#c46a7d", b: "#74384a", line: "果撻是誰偷的？先完成手邊的事再查案。"},
+{ id: "white-queen", name: "白皇后", en: "White Queen", rarity: "rare", symbol: "♜", a: "#d8cfc0", b: "#8a7d68", line: "相信不可能的事，每天練習六件就好。"},
+{ id: "drink-me", name: "「喝我」藥水", en: "Drink Me", rarity: "rare", symbol: "⚗", a: "#5aa7a0", b: "#245e5a", line: "小小一口，世界忽然變得好大好大。"},
+{ id: "eat-me", name: "「吃我」蛋糕", en: "Eat Me", rarity: "common", symbol: "✿", a: "#e0a458", b: "#96622a", line: "咬一口葡萄乾蛋糕，個子跟勇氣一起長高。"},
+{ id: "caterpillar", name: "毛毛蟲先生", en: "Caterpillar", rarity: "rare", symbol: "☙", a: "#6fa287", b: "#33523f", line: "抽著水煙慢慢說：你，到底是誰？"},
+{ id: "flamingo", name: "火鶴", en: "Flamingo", rarity: "rare", symbol: "♟", a: "#e58aa5", b: "#9c4a63", line: "被當成球棍也要優雅，脖子彎得剛剛好。"},
+{ id: "card-soldier", name: "紙牌人", en: "Card Soldier", rarity: "common", symbol: "✦", a: "#9aa3b5", b: "#4c5468", line: "把白玫瑰塗成紅的，忙碌裡也要排整齊。"}
 ];
 var CARD_BY_ID = {};
 CARDS.forEach(function (c) { CARD_BY_ID[c.id] = c;});
@@ -600,6 +600,7 @@ return '<div class="game-card rarity-' + card.rarity + '" style="--card-a:' + ca
 '<div class="card-ornament" aria-hidden="true">' + storyIcon(card) + "</div>" +
 '<div class="card-art">' + art + "</div>" +
 '<div class="card-name">' + card.name + "</div>" +
+'<div class="card-name-en" lang="en">' + card.en + "</div>" +
 '<div class="card-rarity">' + RARITY_LABEL[card.rarity] + "</div>" +
 '<div class="card-line">' + (locked? "尚未收集": card.line) + "</div>" +
 "</div>";
