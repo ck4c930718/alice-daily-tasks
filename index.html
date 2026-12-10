@@ -68,7 +68,7 @@
       </form>
       <ul id="task-list" class="task-list"></ul>
       <p id="task-empty" class="muted empty-note" hidden>清單是空的。寫下第一項任務，開始今天的仙境冒險吧。</p>
-      <p class="muted small">每完成一項任務可獲得 1 次抽卡機會。未完成的任務會留到明天，已完成的會在換日後自動封存。</p>
+      <p class="muted small">每完成一項任務可獲得 1 次抽卡機會，隨機一位仙境人物也會回應你（設定 AI 後由 AI 生成，未設定時使用內建人物台詞）。未完成的任務會留到明天，已完成的會在換日後自動封存。</p>
     </section>
 
     <!-- 抽卡 -->
@@ -117,7 +117,21 @@
   <footer class="footer muted small">♠ ♥ ♦ ♣　願你今天的任務，都像茶會一樣順利。</footer>
 </div>
 
+<!-- 完成任務時的人物回覆 -->
+<div id="character-reply" class="character-reply" role="status" aria-live="polite" hidden>
+  <div id="reply-avatar" class="reply-avatar" aria-hidden="true">✦</div>
+  <div class="reply-body">
+    <div class="reply-head">
+      <strong id="reply-name"></strong>
+      <span id="reply-source" class="reply-source"></span>
+    </div>
+    <p id="reply-text" class="reply-text"></p>
+  </div>
+  <button id="reply-close" class="reply-close" type="button" aria-label="關閉人物回覆">×</button>
+</div>
+
 <script src="config.js"></script>
+<script src="character-replies.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

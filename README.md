@@ -73,10 +73,54 @@
 
 玩法：
 
-- 在「今日任務」寫下任務，勾選完成可獲得 1 次抽卡機會。
+- 在「今日任務」寫下任務，勾選完成可獲得 1 次抽卡機會，
+  隨機一位仙境人物也會依人設回應你（例如完成「買奶粉」，
+  瘋帽子可能會大笑問奶粉泡奶茶好不好喝）。
+  未設定 AI 時使用內建人物台詞；設定 AI 後改由 AI 生成，見下方選用章節。
 - 在「抽卡」翻開隨機人物卡（普通／稀有／傳說），重複的卡會累積張數。
 - 「卡牌圖鑑」看收集進度；「故事書」集齊特定組合就能解鎖章節閱讀。
 - 未完成的任務會留到明天，已完成的會在換日（台北時間）後自動封存。
+
+---
+
+## 選用：AI 人物回覆
+
+不設定也能玩：完成任務時會使用網站內建的人物台詞（依人物個性與
+任務關鍵字組成，不是 AI 生成）。想讓回覆更貼近任務內容、每次都不一樣，
+可以再接上 AI。做法是把 Gemini API key 放在 Supabase 的後端函式裡，
+網站只呼叫那個函式，金鑰不會出現在網站或 GitHub 上。
+
+1. 到 <https://aistudio.google.com> 用 Google 帳號登入，
+   點 **Get API key** 建立一組 Gemini API key，先複製下來。
+   免費額度與價格以 Google 公布為準，超過額度可能收費或被限流，
+   建議在 Google Cloud 設定用量上限或預算提醒。
+2. 回到 Supabase 專案，左側選單點 **Edge Functions**，
+   點 **Deploy a new function**（或 **Create function**），
+   名稱輸入 `character-reply`。
+3. 把這個 repo 裡 `supabase/functions/character-reply/index.ts`
+   的全部內容複製貼進編輯器，取代原本的範例程式。
+4. 確認 **Verify JWT**（或 Enforce JWT verification）保持開啟，
+   然後點 **Deploy** 部署。網站會帶著 anon key 呼叫，
+   所以開啟 JWT 驗證仍然可以正常使用。
+5. 在 Edge Functions 頁面找到 **Secrets**（管理密鑰），
+   新增一筆：名稱 `GEMINI_API_KEY`，值貼上第 1 步的 Gemini API key。
+   （選用）也可以加 `GEMINI_MODEL` 指定模型，不加預設用 `gemini-2.5-flash`。
+6. 複製這個函式的網址，長得像
+   `https://xxxx.supabase.co/functions/v1/character-reply`。
+7. 回到 GitHub 打開 `config.js`，把網址填進 `AI_REPLY_ENDPOINT`
+   的引號裡，按 **Commit changes**。
+8. 打開網站完成一項任務，人物回覆右上角會標示「AI 生成」，
+   就代表設定成功。如果顯示「仙境台詞」，代表 AI 呼叫失敗、
+   自動退回內建台詞，網站其他功能不受影響。
+
+注意：
+
+- **絕對不要**把 Gemini API key 填進 `config.js` 或任何 GitHub 檔案，
+  它只能放在 Supabase Secrets 裡。
+- 這個函式網址是公開的，anon key 也是公開的，
+  理論上知道網址的人都能呼叫它、消耗你的 Gemini 額度。
+  函式已限制只能生成人物回覆，但仍建議在 Google 那邊
+  設定 API key 用途限制與用量上限；發現異常用量就換一組新 key。
 
 ---
 
@@ -116,6 +160,8 @@ python3 -m http.server 8000
 | `index.html` | 網站頁面 |
 | `styles.css` | 童話風格樣式 |
 | `app.js` | 任務、抽卡、圖鑑、故事與同步邏輯 |
-| `config.js` | Supabase 連線設定（填 Project URL 與 anon key） |
+| `character-replies.js` | 人物人設與內建備援台詞（未設定 AI 時使用） |
+| `config.js` | Supabase 連線設定（填 Project URL 與 anon key；AI 端點網址也填這裡） |
 | `setup.sql` | Supabase 資料表與函式，貼到 SQL Editor 執行一次 |
+| `supabase/functions/character-reply/index.ts` | 選用的 AI 人物回覆後端函式，部署到 Supabase Edge Functions |
 | `.nojekyll` | 讓 GitHub Pages 直接提供靜態檔案 |

@@ -92,6 +92,7 @@ var config = window.ALICE_CONFIG || {};
 var SUPABASE_URL = (config.SUPABASE_URL || "").replace(/\/+$/, "");
 var SUPABASE_ANON_KEY = config.SUPABASE_ANON_KEY || "";
 var SHARED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+var AI_REPLY_ENDPOINT = (config.AI_REPLY_ENDPOINT || "").trim();
 
 var session = null; // { code, hash}
 var state = null;
@@ -356,6 +357,7 @@ function leaveRoom() {
 session = null;
 state = null;
 stopPolling();
+hideCharacterReply();
 try { sessionStorage.removeItem("alice-session");} catch (e) { /* 忽略 */}
 $("app").hidden = true;
 $("gate").hidden = false;
@@ -426,6 +428,99 @@ gateError(err.message || "加入房間失敗，請稍後再試。");
 
 $("btn-leave").addEventListener("click", leaveRoom);
 
+/* ---------- 人物回覆 ---------- */
+/* 完成任務時，隨機一位仙境人物依人設回應。
+   有設定 AI_REPLY_ENDPOINT 時呼叫 AI（金鑰只放在後端 Edge Function），
+   未設定或呼叫失敗時，使用 character-replies.js 的內建台詞。 */
+var replySeq = 0;
+var replyHideTimer = null;
+
+function hideCharacterReply() {
+  replySeq += 1;
+  if (replyHideTimer) clearTimeout(replyHideTimer);
+  replyHideTimer = null;
+  $("character-reply").hidden = true;
+}
+
+$("reply-close").addEventListener("click", hideCharacterReply);
+
+function showReplyCard(character, text, sourceLabel, loading) {
+  var card = CARD_BY_ID[character.id] || {};
+  var box = $("character-reply");
+  box.style.setProperty("--reply-a", card.a || "#6b5b95");
+  box.style.setProperty("--reply-b", card.b || "#3a2b57");
+  $("reply-avatar").textContent = card.symbol || "✦";
+  $("reply-name").textContent = character.name;
+  $("reply-source").textContent = sourceLabel || "";
+  var textEl = $("reply-text");
+  textEl.textContent = text;
+  textEl.classList.toggle("is-loading", Boolean(loading));
+  box.hidden = false;
+}
+
+function scheduleReplyHide(seq) {
+  if (replyHideTimer) clearTimeout(replyHideTimer);
+  replyHideTimer = setTimeout(function () {
+    if (seq === replySeq) hideCharacterReply();
+  }, 14000);
+}
+
+function fetchAiReply(character, taskTitle) {
+  var headers = { "Content-Type": "application/json" };
+  if (SHARED) {
+    headers["apikey"] = SUPABASE_ANON_KEY;
+    headers["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
+  }
+  var controller = window.AbortController ? new AbortController() : null;
+  var timer = controller
+    ? setTimeout(function () { controller.abort(); }, 8000)
+    : null;
+  return fetch(AI_REPLY_ENDPOINT, {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify({
+      character: { id: character.id, name: character.name, persona: character.persona },
+      task: taskTitle
+    }),
+    signal: controller ? controller.signal : undefined
+  }).then(function (res) {
+    if (timer) clearTimeout(timer);
+    if (!res.ok) throw new Error("AI reply endpoint error: " + res.status);
+    return res.json();
+  }).then(function (data) {
+    var reply = data && typeof data.reply === "string" ? data.reply.trim() : "";
+    if (!reply) throw new Error("AI reply empty");
+    return reply.slice(0, 300);
+  }).catch(function (err) {
+    if (timer) clearTimeout(timer);
+    throw err;
+  });
+}
+
+function showCharacterReply(taskTitle) {
+  var replies = window.CharacterReplies;
+  if (!replies) return;
+  var character = replies.randomCharacter();
+  var seq = ++replySeq;
+
+  if (!AI_REPLY_ENDPOINT) {
+    showReplyCard(character, replies.localReply(character, taskTitle), "仙境台詞", false);
+    scheduleReplyHide(seq);
+    return;
+  }
+
+  showReplyCard(character, character.name + "正在想怎麼回你……", "AI 生成中", true);
+  fetchAiReply(character, taskTitle).then(function (reply) {
+    if (seq !== replySeq) return;
+    showReplyCard(character, reply, "AI 生成", false);
+    scheduleReplyHide(seq);
+  }).catch(function () {
+    if (seq !== replySeq) return;
+    showReplyCard(character, replies.localReply(character, taskTitle), "仙境台詞", false);
+    scheduleReplyHide(seq);
+  });
+}
+
 /* ---------- 分頁 ---------- */
 document.querySelectorAll(".tab").forEach(function (tab) {
 tab.addEventListener("click", function () {
@@ -474,6 +569,7 @@ task.completedDate = null;
 touch();
 renderAll();
 scheduleSave();
+if (task.completed) showCharacterReply(task.title);
 }
 
 function deleteTask(id) {

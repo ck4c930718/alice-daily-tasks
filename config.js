@@ -4,7 +4,15 @@
 //   SUPABASE_ANON_KEY：anon public key（這把鑰匙本來就是公開用的，可以放在公開的 repo 裡）
 // 注意：絕對不要把 service_role key 填在這裡。
 // 兩個值都留空時，網站會以「本機預覽模式」運作，資料只存在自己的瀏覽器裡。
+//
+// AI 人物回覆（選用，設定方式看 README「選用：AI 人物回覆」）：
+//   AI_REPLY_ENDPOINT：Supabase Edge Function 的網址
+//     （例如 https://xxxx.supabase.co/functions/v1/character-reply）
+//   留空時，完成任務會使用內建的人物台詞，不會呼叫 AI。
+//   注意：絕對不要把 Gemini API key 或任何 AI 金鑰填在這裡，
+//   金鑰只能放在 Supabase Edge Function 的 Secrets 裡。
 window.ALICE_CONFIG = {
   SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: ""
+  SUPABASE_ANON_KEY: "",
+  AI_REPLY_ENDPOINT: ""
 };
