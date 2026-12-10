@@ -12,7 +12,7 @@
 //   注意：絕對不要把 Gemini API key 或任何 AI 金鑰填在這裡，
 //   金鑰只能放在 Supabase Edge Function 的 Secrets 裡。
 window.ALICE_CONFIG = {
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_URL: "https://ehnjroaizoegibmhahfw.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_45zvaqMpIH8mxrFRufqKSw_SYU3VeHC",
   AI_REPLY_ENDPOINT: ""
 };
