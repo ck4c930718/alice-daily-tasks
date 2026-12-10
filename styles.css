@@ -333,20 +333,205 @@ h2::after {
   background: linear-gradient(165deg, var(--card-a, #6b5b95), var(--card-b, #3a2b57));
 }
 .game-card .card-suit { font-size: 1.05rem; letter-spacing: 0.4em; opacity: 0.9; }
+.game-card .card-art {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  margin: 10px 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 233, 168, 0.85);
+  outline: 3px double rgba(217, 171, 74, 0.45);
+  outline-offset: -6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.28), rgba(0,0,0,0.18));
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35);
+}
+.game-card .card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+.game-card .card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,233,168,0.10), transparent 30%, transparent 72%, rgba(36,26,61,0.28));
+}
 .game-card .card-symbol {
   font-size: 4.2rem;
   line-height: 1.15;
-  margin: auto 0;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
 }
 .game-card .card-name { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.08em; }
 .game-card .card-rarity { margin-top: 4px; font-size: 0.9rem; letter-spacing: 0.3em; }
 .game-card .card-line { margin-top: 10px; font-size: 0.92rem; line-height: 1.65; opacity: 0.95; }
-.game-card.rarity-legendary {
-  border-color: #ffe9a8;
-  box-shadow: 0 0 26px rgba(217, 171, 74, 0.75), inset 0 0 30px rgba(255, 233, 168, 0.35);
+/* 稀有度分級：普通樸素、稀有銀紫、傳奇金色多層雕花＋光暈動效 */
+.game-card { position: relative; }
+.game-card.rarity-common {
+  border-width: 1px;
+  border-color: rgba(255, 250, 240, 0.55);
+  outline: 1px solid rgba(255, 255, 255, 0.28);
+  outline-offset: -6px;
+  box-shadow: none;
 }
-.game-card.rarity-rare { box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.22); }
+.game-card.rarity-common .card-art { border-width: 1px; border-color: rgba(255,255,255,0.45); outline: none; box-shadow: none; }
+.game-card.rarity-common .card-rarity { opacity: 0.75; }
+.game-card.rarity-rare {
+  border-width: 2px;
+  border-color: #e3b7d4;
+  outline: 3px double rgba(216, 180, 255, 0.75);
+  outline-offset: -9px;
+  box-shadow: 0 0 16px rgba(180, 130, 220, 0.55), inset 0 0 24px rgba(255, 220, 240, 0.25);
+}
+.game-card.rarity-rare .card-art { border-color: rgba(227, 183, 212, 0.95); box-shadow: 0 0 12px rgba(216,180,255,0.45), inset 0 0 20px rgba(0,0,0,0.3); }
+.game-card.rarity-rare .card-rarity { color: #f3d9ff; }
+/* 傳奇：超級無敵華麗——金屬流光外框＋多層雕花內框＋寶石＋掃光＋牌匾卡名 */
+.game-card.rarity-legendary {
+  border: 4px solid transparent;
+  outline: 4px double rgba(255, 233, 168, 0.95);
+  outline-offset: -13px;
+  background:
+    linear-gradient(165deg, var(--card-a, #6b5b95), var(--card-b, #3a2b57)) padding-box,
+    conic-gradient(from 210deg, #8a5a12, #f6d67c, #fff6cf, #d9ab4a, #8a5a12, #f6d67c, #fff6cf, #d9ab4a, #8a5a12) border-box;
+  box-shadow:
+    0 0 0 1px rgba(122, 79, 18, 0.9),
+    0 0 28px rgba(255, 205, 92, 0.8),
+    0 0 64px rgba(217, 171, 74, 0.45),
+    inset 0 0 0 1px rgba(255, 246, 207, 0.55),
+    inset 0 0 34px rgba(255, 233, 168, 0.4);
+  animation: legendary-glow 2.6s ease-in-out infinite;
+}
+/* 多層雕花內框＋四角與四邊中央寶石 */
+.game-card.rarity-legendary::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(246, 214, 124, 0.95);
+  outline: 3px double rgba(217, 171, 74, 0.75);
+  outline-offset: 3px;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 50% 50%, #fffbe8 0 2px, #ffd76e 3px 5px, #9c6a16 6px 7px, transparent 8px) left 1px top 1px / 15px 15px no-repeat,
+    radial-gradient(circle at 50% 50%, #fffbe8 0 2px, #ffd76e 3px 5px, #9c6a16 6px 7px, transparent 8px) right 1px top 1px / 15px 15px no-repeat,
+    radial-gradient(circle at 50% 50%, #fffbe8 0 2px, #ffd76e 3px 5px, #9c6a16 6px 7px, transparent 8px) left 1px bottom 1px / 15px 15px no-repeat,
+    radial-gradient(circle at 50% 50%, #fffbe8 0 2px, #ffd76e 3px 5px, #9c6a16 6px 7px, transparent 8px) right 1px bottom 1px / 15px 15px no-repeat,
+    radial-gradient(circle at 50% 50%, #fffbe8 0 1.5px, #f6d67c 2.5px 4px, #9c6a16 5px 6px, transparent 7px) center top 0 / 13px 13px no-repeat,
+    radial-gradient(circle at 50% 50%, #fffbe8 0 1.5px, #f6d67c 2.5px 4px, #9c6a16 5px 6px, transparent 7px) center bottom 0 / 13px 13px no-repeat,
+    radial-gradient(circle at 50% 50%, #fffbe8 0 1.5px, #f6d67c 2.5px 4px, #9c6a16 5px 6px, transparent 7px) left 0 center / 13px 13px no-repeat,
+    radial-gradient(circle at 50% 50%, #fffbe8 0 1.5px, #f6d67c 2.5px 4px, #9c6a16 5px 6px, transparent 7px) right 0 center / 13px 13px no-repeat;
+  filter: drop-shadow(0 0 5px rgba(255, 215, 110, 0.85));
+}
+/* 金色流光掃過 */
+.game-card.rarity-legendary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 240, 190, 0.28) 48%, rgba(255, 255, 255, 0.42) 52%, rgba(255, 240, 190, 0.28) 56%, transparent 66%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  animation: legendary-sheen 3.8s ease-in-out infinite;
+}
+.game-card.rarity-legendary .card-suit {
+  color: #ffe9a8;
+  text-shadow: 0 0 10px rgba(255, 215, 110, 0.95), 0 1px 4px rgba(0,0,0,0.45);
+}
+.game-card.rarity-legendary .card-art {
+  border-width: 2.5px;
+  border-color: #ffe9a8;
+  outline: 4px double rgba(255, 233, 168, 0.9);
+  outline-offset: -7px;
+  box-shadow:
+    0 0 0 1px rgba(122, 79, 18, 0.8),
+    0 0 22px rgba(255, 220, 130, 0.75),
+    inset 0 0 28px rgba(0,0,0,0.3);
+}
+.game-card.rarity-legendary .card-art::before {
+  content: "◆";
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  color: #fff3cf;
+  text-shadow: 0 0 9px rgba(255, 215, 110, 1), 0 1px 3px rgba(0,0,0,0.55);
+  z-index: 2;
+  pointer-events: none;
+}
+/* 卡名牌匾 */
+.game-card.rarity-legendary .card-name {
+  position: relative;
+  z-index: 1;
+  padding: 4px 26px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(246, 214, 124, 0.95);
+  outline: 2px double rgba(217, 171, 74, 0.7);
+  outline-offset: 2px;
+  background: linear-gradient(180deg, rgba(122, 79, 18, 0.72), rgba(58, 36, 8, 0.78));
+  box-shadow: 0 2px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,246,207,0.65), 0 0 16px rgba(255,215,110,0.45);
+  color: #fff3cf;
+  text-shadow: 0 0 12px rgba(255,215,110,0.8), 0 1px 6px rgba(0,0,0,0.4);
+}
+.game-card.rarity-legendary .card-name::before,
+.game-card.rarity-legendary .card-name::after {
+  content: "◆";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.62rem;
+  color: #ffd76e;
+  text-shadow: 0 0 7px rgba(255,215,110,0.95);
+}
+.game-card.rarity-legendary .card-name::before { left: 9px; }
+.game-card.rarity-legendary .card-name::after { right: 9px; }
+.game-card.rarity-legendary .card-rarity {
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  background: linear-gradient(180deg, #fff6cf, #f6d67c 55%, #c9932e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 4px rgba(0,0,0,0.45));
+}
+.album-cell .game-card.rarity-legendary .card-name { padding: 2px 20px; }
+@keyframes legendary-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(122, 79, 18, 0.9),
+      0 0 20px rgba(255, 205, 92, 0.6),
+      0 0 44px rgba(217, 171, 74, 0.32),
+      inset 0 0 0 1px rgba(255, 246, 207, 0.5),
+      inset 0 0 26px rgba(255, 233, 168, 0.32);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(122, 79, 18, 0.95),
+      0 0 38px rgba(255, 220, 130, 0.95),
+      0 0 78px rgba(217, 171, 74, 0.6),
+      inset 0 0 0 1px rgba(255, 246, 207, 0.7),
+      inset 0 0 42px rgba(255, 233, 168, 0.52);
+  }
+}
+@keyframes legendary-sheen {
+  0%, 55% { background-position: 130% 0; }
+  85%, 100% { background-position: -60% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-card.rarity-legendary,
+  .game-card.rarity-legendary::after { animation: none; }
+}
 
 /* 圖鑑 */
 .progress-track {
@@ -465,6 +650,8 @@ h2::after {
   to { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 .reply-avatar {
+  position: relative;
+  overflow: hidden;
   flex: 0 0 auto;
   width: 54px;
   height: 54px;
@@ -477,6 +664,14 @@ h2::after {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
   border: 2px solid var(--gold-bright);
   background: linear-gradient(165deg, var(--reply-a, #6b5b95), var(--reply-b, #3a2b57));
+}
+.reply-avatar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
 }
 .reply-body { flex: 1; min-width: 0; }
 .reply-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }

@@ -449,7 +449,16 @@ function showReplyCard(character, text, sourceLabel, loading) {
   var box = $("character-reply");
   box.style.setProperty("--reply-a", card.a || "#6b5b95");
   box.style.setProperty("--reply-b", card.b || "#3a2b57");
-  $("reply-avatar").textContent = card.symbol || "✦";
+  var avatar = $("reply-avatar");
+  avatar.textContent = card.symbol || "✦";
+  if (card.id) {
+    var avatarImg = document.createElement("img");
+    avatarImg.className = "reply-avatar-img";
+    avatarImg.src = "assets/cards/" + card.id + ".webp";
+    avatarImg.alt = "";
+    avatarImg.onerror = function () { avatarImg.remove(); };
+    avatar.appendChild(avatarImg);
+  }
   $("reply-name").textContent = character.name;
   $("reply-source").textContent = sourceLabel || "";
   var textEl = $("reply-text");
@@ -630,9 +639,13 @@ return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function cardHTML(card, locked) {
+var art = locked
+? '<div class="card-symbol" aria-hidden="true">？</div>'
+: '<div class="card-symbol" aria-hidden="true">' + card.symbol + "</div>" +
+'<img class="card-img" src="assets/cards/' + card.id + '.webp" alt="' + card.name + '立繪" loading="lazy" onerror="this.remove()">';
 return '<div class="game-card rarity-' + card.rarity + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
 '<div class="card-suit">' + card.suit + " " + card.suit + " " + card.suit + "</div>" +
-'<div class="card-symbol" aria-hidden="true">' + (locked? "？": card.symbol) + "</div>" +
+'<div class="card-art">' + art + "</div>" +
 '<div class="card-name">' + card.name + "</div>" +
 '<div class="card-rarity">' + RARITY_LABEL[card.rarity] + "</div>" +
 '<div class="card-line">' + (locked? "尚未收集": card.line) + "</div>" +
