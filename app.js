@@ -599,11 +599,12 @@ var art = locked
 return '<div class="game-card rarity-' + card.rarity + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
 '<div class="card-ornament" aria-hidden="true">' + storyIcon(card) + "</div>" +
 '<div class="card-art">' + art + "</div>" +
+'<div class="card-caption">' +
 '<div class="card-name">' + card.name + "</div>" +
 '<div class="card-name-en" lang="en">' + card.en + "</div>" +
 '<div class="card-rarity">' + RARITY_LABEL[card.rarity] + "</div>" +
 '<div class="card-line">' + (locked? "尚未收集": card.line) + "</div>" +
-"</div>";
+"</div></div>";
 }
 
 function renderDraw() {

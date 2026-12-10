@@ -1030,3 +1030,92 @@ h2::after {
   background-size: 180px 180px, auto, auto;
   background-repeat: repeat, no-repeat, no-repeat;
 }
+
+/* ===== 卡面滿版立繪 =====
+   立繪邊到邊填滿整張卡，歐風邊框/小角飾疊在最上層，
+   卡名/英文名/稀有等級改為底部漸層遮罩上的疊字。 */
+.draw-card { aspect-ratio: 3 / 4.2; }
+.album-cell { aspect-ratio: 3 / 4.2; }
+.game-card {
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+.album-cell .game-card { padding: 0; }
+.game-card .card-art {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border: none;
+  outline: none;
+  border-radius: inherit;
+  box-shadow: none;
+  z-index: 0;
+}
+.game-card.rarity-common .card-art,
+.game-card.rarity-rare .card-art,
+.game-card.rarity-legendary .card-art {
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+.game-card .card-img {
+  object-fit: cover;
+  object-position: center 20%;
+}
+.game-card .card-art::after {
+  background: linear-gradient(180deg, rgba(36,26,61,0.18), transparent 26%, transparent 62%, rgba(36,26,61,0.20));
+}
+/* 頂部小圖示疊在立繪上 */
+.game-card .card-ornament {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(36, 26, 61, 0.38);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+/* 底部漸層遮罩＋疊字 */
+.game-card .card-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 44px 12px 13px;
+  background: linear-gradient(180deg, transparent, rgba(24, 16, 44, 0.55) 38%, rgba(24, 16, 44, 0.90) 100%);
+  pointer-events: none;
+}
+.game-card .card-name,
+.game-card .card-name-en,
+.game-card .card-rarity,
+.game-card .card-line {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75), 0 0 14px rgba(0, 0, 0, 0.45);
+}
+.game-card .card-line { margin-top: 7px; font-size: 0.88rem; }
+.album-cell .game-card .card-caption { padding: 36px 8px 11px; }
+/* 未收藏：滿版灰面＋大問號，疊字維持彩色可讀 */
+.album-cell.is-locked .game-card .card-art {
+  filter: grayscale(0.9);
+  opacity: 1;
+  background: linear-gradient(165deg, #9a92ad, #5d5178);
+}
+.album-cell.is-locked .game-card .card-symbol { font-size: 4.6rem; color: rgba(255,250,240,0.92); }
+.album-cell.is-locked .game-card .card-ornament { filter: grayscale(0.85); opacity: 0.85; }
+/* 數量徽章在最上層 */
+.card-count { z-index: 6; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+/* 滿版後內框線改由角飾層繪製，確保疊在立繪上方 */
+.game-card.rarity-common::before { border: 1px solid rgba(255, 250, 240, 0.45); }
+.game-card.rarity-rare::before {
+  border: 1.5px solid rgba(227, 183, 212, 0.85);
+  outline: 3px double rgba(216, 180, 255, 0.55);
+  outline-offset: 2px;
+}
