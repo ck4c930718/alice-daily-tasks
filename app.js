@@ -595,19 +595,53 @@ return '<svg width="18" height="18" class="story-icon" aria-hidden="true"><use h
 }
 
 
-/* 傳說卡左上角綻放玫瑰（SVG 花瓣逐片綻放，動畫在 styles.css） */
+/* 傳說卡左上角精緻玫瑰：三層花瓣綻放＋枝蔓垂落（動畫在 styles.css） */
 function legendaryRose() {
-var petals = "";
-var angles = [0, 60, 120, 180, 240, 300];
-for (var i = 0; i < angles.length; i++) {
-petals += '<g transform="rotate(' + angles[i] + ' 32 30)"><path class="rose-petal" style="animation-delay:' + (i * 0.28) + 's" d="M32 31 C24.5 23 25.5 11.5 32 6.5 C38.5 11.5 39.5 23 32 31 Z"/></g>';
+function petalLayer(cls, count, len, wid, offset, delayBase) {
+var out = "";
+for (var i = 0; i < count; i++) {
+var a = offset + i * (360 / count);
+var d = "M38 37 C" + (38 - wid) + " " + (37 - len * 0.45) + " " + (38 - wid * 0.72) + " " + (37 - len * 0.92) +
+" 34.5 " + (37 - len) + " C36.4 " + (37 - len * 0.9) + " 39.6 " + (37 - len * 0.9) + " 41.5 " + (37 - len) +
+" C" + (38 + wid * 0.72) + " " + (37 - len * 0.92) + " " + (38 + wid) + " " + (37 - len * 0.45) + " 38 37 Z";
+out += '<g transform="rotate(' + a + ' 38 36)"><path class="rose-petal ' + cls + '" style="animation-delay:' +
+(delayBase + i * 0.16) + 's" d="' + d + '"/></g>';
 }
-return '<svg class="legendary-rose" viewBox="0 0 64 64" aria-hidden="true">' +
-'<path class="rose-leaf rose-leaf-left" d="M29 40 C19 42 12 38 8.5 29.5 C17 28.5 25 32 29 40 Z"/>' +
-'<path class="rose-leaf rose-leaf-right" d="M35 41 C44 45 52 43 57 36 C49 33.5 40 35.5 35 41 Z"/>' +
-petals +
-'<circle class="rose-center" cx="32" cy="30" r="6.2"/>' +
-'<path class="rose-spiral" d="M28.5 30.5c.5-2.6 4-3.6 6-1.8 1.8 1.6.7 4.6-1.7 5-2 .3-3.4-1.4-2.7-3"/>' +
+return out;
+}
+function vineLeaf(x, y, rot, scale, delay) {
+return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + scale + ')">' +
+'<path class="rose-vine-leaf" style="animation-delay:' + delay + 's" d="M0 0 C7 -6 15 -6 20 0 C15 6 7 7 0 0 Z"/>' +
+'<path class="rose-leaf-vein" d="M1.5 0 C7 -1.4 13 -1.2 18.5 0"/></g>';
+}
+function bud(x, y, rot, delay) {
+return '<g class="rose-bud" style="animation-delay:' + delay + 's" transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')">' +
+'<path class="rose-bud-sepal" d="M-4.5 5 C-5.5 0 -3 -4 0 -5 C3 -4 5.5 0 4.5 5 C2 7.5 -2 7.5 -4.5 5 Z"/>' +
+'<path class="rose-bud-petal" d="M0 -11 C4.6 -7.5 5.4 -1.5 2.6 3.4 C1 5.6 -1 5.6 -2.6 3.4 C-5.4 -1.5 -4.6 -7.5 0 -11 Z"/>' +
+'<path class="rose-bud-line" d="M0 -9.5 C2.2 -6 2.4 -2 .8 2.2"/></g>';
+}
+return '<svg class="legendary-rose" viewBox="0 0 96 140" aria-hidden="true">' +
+/* 垂落枝蔓（在花後方） */
+'<g class="rose-vine">' +
+'<path class="rose-stem" d="M34 50 C24 66 30 82 20 98 C13 109 15 122 10 134"/>' +
+'<path class="rose-stem rose-stem-thin" d="M38 52 C44 68 38 82 46 96 C51 105 49 114 54 122"/>' +
+'<path class="rose-tendril" d="M22 92 C12 94 8 102 12 107 C15.5 111 21 108.5 20 103.5"/>' +
+'<path class="rose-tendril" d="M44 88 C54 86 59 92 56 98 C53.5 102.5 47.5 100.5 48.5 95.5"/>' +
+vineLeaf(24, 74, 155, 0.85, 0.2) + vineLeaf(30, 88, 18, 0.75, 0.7) +
+vineLeaf(17, 108, 160, 0.7, 1.1) + vineLeaf(44, 104, 28, 0.62, 0.45) +
+vineLeaf(12, 124, 150, 0.55, 1.5) +
+bud(10, 136, -18, 0.4) + bud(55, 124, 22, 1.0) +
+"</g>" +
+/* 花萼與襯葉 */
+'<path class="rose-sepal" d="M38 52 C30 46 24 47 17 52 C24 55 29 59 31 64 C34 58 42 58 45 64 C47 59 52 55 59 52 C52 47 46 46 38 52 Z"/>' +
+vineLeaf(20, 50, 168, 0.95, 0) + vineLeaf(56, 50, 12, 0.95, 0.5) +
+/* 三層花瓣：外層深酒紅、中層粉紅、內層淺粉，逐層綻放 */
+petalLayer("rose-petal-outer", 8, 30, 15.5, 8, 0) +
+petalLayer("rose-petal-mid", 7, 22.5, 12.5, 34, 0.55) +
+petalLayer("rose-petal-inner", 6, 15.5, 9.5, 12, 1.1) +
+'<circle class="rose-center" cx="38" cy="36" r="6.4"/>' +
+'<path class="rose-spiral" d="M34.2 36.6c.6-3.1 4.8-4.3 7.2-2.1 2.1 1.9.8 5.5-2.1 6-2.4.4-4.1-1.7-3.2-3.6"/>' +
+'<path class="rose-spiral rose-spiral-inner" d="M36.8 35.4c1.2-1.3 3.4-.7 3.8.9.3 1.4-1 2.6-2.3 2.3"/>' +
 "</svg>";
 }
 
@@ -640,7 +674,6 @@ var stage = $("draw-card");
 var text = $("draw-back-text");
 if (text) text.innerHTML = waiting ? "點一下或滑動<br>翻開" : "完成任務後<br>來翻開一張卡";
 stage.classList.toggle("is-awaiting-flip", waiting);
-if (stage.parentNode) stage.parentNode.classList.toggle("is-awaiting-flip", waiting);
 stage.tabIndex = waiting ? 0 : -1;
 if (waiting) stage.setAttribute("aria-label", "點一下或滑動翻開卡牌");
 else stage.removeAttribute("aria-label");
@@ -655,7 +688,6 @@ setDrawHint(false);
 var stage = $("draw-card");
 var inner = stage.querySelector(".draw-card-inner");
 stage.classList.remove("is-dragging");
-if (stage.parentNode) stage.parentNode.classList.remove("is-dragging");
 if (pending.card.rarity === "legendary") stage.classList.add("is-legendary-draw");
 stage.classList.add("is-flipping");
 if (!pending.reduceMotion && direction < 0) {
@@ -685,7 +717,6 @@ stage.addEventListener("pointerdown", function (e) {
 if (!pendingFlip || !pendingFlip.ready) return;
 drag = { id: e.pointerId, startX: e.clientX, dx: 0 };
 stage.classList.add("is-dragging");
-if (stage.parentNode) stage.parentNode.classList.add("is-dragging");
 try { stage.setPointerCapture(e.pointerId); } catch (err) {}
 });
 stage.addEventListener("pointermove", function (e) {
@@ -701,15 +732,18 @@ if (!drag || e.pointerId !== drag.id) return;
 var dx = drag.dx;
 drag = null;
 stage.classList.remove("is-dragging");
-if (stage.parentNode) stage.parentNode.classList.remove("is-dragging");
 if (cancelled) { innerEl().style.transform = ""; return; }
 var w = stage.offsetWidth || 270;
 if (Math.abs(dx) < 10) revealPendingFlip(1);
-else if (Math.abs(dx) >= w / 3) revealPendingFlip(dx < 0 ? -1 : 1);
+else if (Math.abs(dx) >= w / 4) revealPendingFlip(dx < 0 ? -1 : 1);
 else innerEl().style.transform = ""; // 沒滑過門檻，彈回卡背
 }
 stage.addEventListener("pointerup", function (e) { endDrag(e, false); });
 stage.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+/* 點擊備援：部分手機瀏覽器 pointerup 可能被取消，click 仍可翻開 */
+stage.addEventListener("click", function () {
+if (pendingFlip && pendingFlip.ready) revealPendingFlip(1);
+});
 stage.addEventListener("keydown", function (e) {
 if (!pendingFlip || !pendingFlip.ready) return;
 if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
@@ -843,12 +877,144 @@ $("story-progress").textContent = "已解鎖 " + unlockedCount + " / " + CHAPTER
 }
 
 
+
+/* ---------- 人物台詞庫：依原著情節選用改寫，每個人物 5-8 句 ---------- */
+var CHARACTER_QUOTES = {
+"alice": [
+"越來越奇怪了，真是越來越奇怪了！",
+"我到底是誰？啊，這真是個大謎題。",
+"今天早上起床時我還知道自己是誰，可是從那以後，我好像已經變了好幾次。",
+"我沒辦法解釋我自己，因為我已經不是我自己了。",
+"回到昨天是沒有用的，因為昨天的我和今天的我不一樣。",
+"沒有圖畫和對話的書，到底有什麼用呢？",
+"要是標著毒藥的瓶子喝多了，遲早會讓人不舒服的。",
+"你們不過是一副紙牌罷了，我才不怕你們！"
+],
+"white-rabbit": [
+"哎呀！哎呀！我要遲到了！",
+"我的耳朵和鬍鬚啊，時間越來越晚了！",
+"公爵夫人！公爵夫人！要是讓她久等，她一定會大發雷霆！",
+"我的爪子啊，我的毛和鬍鬚啊！她一定會把我處死的！",
+"法庭肅靜！",
+"還不行，陛下！要先審判，才輪得到判決。"
+],
+"cheshire-cat": [
+"我們都在這裡瘋了。我瘋了，你也瘋了。",
+"你一定是瘋了，否則你不會來到這裡。",
+"你要去哪裡，很大程度上決定了你該走哪條路。",
+"如果你不在乎去哪裡，那麼走哪條路都無所謂。",
+"你遲早會見到我，我們到時候再見吧。",
+"我寧可不要親吻國王的手。",
+"你說豬也好，說無花果也好，我都不在意。"
+],
+"mad-hatter": [
+"為什麼烏鴉像一張寫字桌？",
+"你的頭髮該剪一剪了。",
+"如果你像我一樣了解時間，就不會談什麼浪費時間了。",
+"現在永遠是六點鐘，也永遠是喝茶時間。",
+"你不能拿得比沒有更少，拿得比沒有更多倒是很容易。",
+"我看見我吃的東西，和我吃我看見的東西，可不是同一回事。",
+"兩天不對！我就說奶油不適合這隻錶的機件。",
+"先想清楚要說什麼，然後再說出來。"
+],
+"march-hare": [
+"沒有位子！沒有位子！",
+"來喝點酒吧。——雖然桌上根本沒有酒。",
+"沒受邀請就坐下，也不是很有禮貌。",
+"你應該說你所想的。",
+"我得到我喜歡的，和我喜歡我得到的，可不是同一回事。",
+"那是最好的奶油，你知道的。",
+"再喝一點茶吧。"
+],
+"dormouse": [
+"從前有三個小姊妹，她們住在井底。",
+"她們的名字是艾兒西、蕾西和蒂莉。",
+"她們靠糖漿過活，所以她們病得很厲害。",
+"你說『差不多』，可曾見過『差不多』的圖畫？",
+"我睡覺時呼吸，和我呼吸時睡覺，難道不是同一回事嗎？",
+"她們在學畫畫，畫的是各種以 M 開頭的東西。"
+],
+"queen-of-hearts": [
+"砍掉她的頭！",
+"砍掉他的頭！",
+"砍掉他們的頭！",
+"先判刑，之後再裁決！",
+"你叫什麼名字，孩子？",
+"這是誰？",
+"她只有一個解決困難的方法，不管大小事都一樣。"
+],
+"knave-of-hearts": [
+"紅心皇后做了些果撻，就在一個夏日裡。",
+"紅心騎士偷走了那些果撻，把它們全部帶走了。",
+"那封信不是我寫的，他們沒辦法證明是我寫的。",
+"我沒有偷那些果撻。",
+"請陛下明察，我只是站在被告席上的人。"
+],
+"white-queen": [
+"有時候，我在早餐前就相信了六件不可能的事。",
+"只會往回運作的記憶，實在算不上好記憶。",
+"規則是：明天有果醬，昨天有果醬——可是今天永遠沒有果醬。",
+"相信不可能的事，是需要練習的。",
+"你練習得還不夠多。",
+"當我像你這麼大時，我每天都練習半小時。",
+"果醬是隔天才有的，今天不是隔天，你知道的。"
+],
+"drink-me": [
+"喝我。",
+"瓶頸上掛著紙牌，上面用大字漂亮地印著『喝我』。",
+"味道像櫻桃派、卡士達、鳳梨、烤火雞、太妃糖和熱奶油吐司混在一起。",
+"她縮得像望遠鏡收起來一樣小。",
+"小小一口，世界忽然變得好大好大。"
+],
+"eat-me": [
+"吃我。",
+"葡萄乾在蛋糕上排成了『吃我』兩個字。",
+"好吧，我就吃它吧；變大能拿到鑰匙，變小能鑽過門下。",
+"不管變大還是變小，總能進到花園裡。",
+"咬一口，個子就呼地長高了。"
+],
+"caterpillar": [
+"你是誰？",
+"把你的意思說清楚！",
+"回來！我有重要的話要說。",
+"控制你的脾氣。",
+"你覺得你已經變了，是嗎？",
+"你想變成多大的尺寸？",
+"蘑菇的一邊會讓你長高，另一邊會讓你變矮。"
+],
+"flamingo": [
+"在皇后的槌球場上，球棍是活生生的火鶴。",
+"火鶴總是把脖子扭過來看著玩家。",
+"好不容易把火鶴夾在腋下，牠又把頭扭開了。",
+"球是刺蝟，球門是彎著腰的紙牌士兵。",
+"這場槌球，規則從來沒有人遵守。"
+],
+"card-soldier": [
+"小心一點，五！別把顏料濺到我身上！",
+"這裡本來應該是紅玫瑰樹，我們卻誤種了白玫瑰。",
+"要是被皇后發現，我們的頭全都要被砍掉。",
+"我們正在把白玫瑰塗成紅色！",
+"皇后來了！皇后來了！",
+"七昨天就該被砍頭了，皇后親口說的。"
+]
+};
+function randomQuoteFor(card) {
+var list = CHARACTER_QUOTES[card.id] || [card.quote || card.line];
+var idx = Math.floor(Math.random() * list.length);
+var key = "alice-last-quote-" + card.id;
+try {
+if (list.length > 1 && String(idx) === sessionStorage.getItem(key)) idx = (idx + 1) % list.length;
+sessionStorage.setItem(key, String(idx));
+} catch (e) { /* 忽略 */ }
+return list[idx];
+}
+
 /* ---------- 卡牌放大檢視 ---------- */
 function openCardLightbox(card) {
 var box = $("card-lightbox");
 if (!box || !card) return;
 $("lightbox-card").innerHTML = cardHTML(card, false);
-$("lightbox-quote-text").textContent = "「" + (card.quote || card.line) + "」";
+$("lightbox-quote-text").textContent = "「" + randomQuoteFor(card) + "」";
 $("lightbox-quote-name").textContent = "——" + card.name;
 box.hidden = false;
 document.body.classList.add("lightbox-open");
@@ -894,24 +1060,12 @@ renderStories();
 
 
 /* ---------- 頁尾隨機台詞：每次進入隨機一句，不連續重複 ---------- */
-var FOOTER_QUOTES = [
-"「我們都在這裡瘋了。」——柴郡貓",
-"「遲到了、遲到了！」——白兔",
-"「為什麼烏鴉像寫字桌？」——瘋帽子",
-"「砍掉他的頭！」——紅心皇后",
-"「如果你不知道要去哪裡，走哪條路都一樣。」——柴郡貓",
-"「我曾經相信過六件不可能的事。」——白皇后",
-"「你是誰？」——毛毛蟲先生",
-"「再喝一點茶吧。」——三月兔",
-"「從昨天開始，我已經變了好幾次。」——愛麗絲",
-"「時間不喜歡被浪費。」——瘋帽子",
-"「先想好要說什麼，再開口。」——紅心皇后",
-"「這裡的人都有點瘋，你也是，我也是。」——柴郡貓",
-"「睡鼠說，夢裡的故事會自己長大。」——睡鼠",
-"「好奇心會帶你去有趣的地方。」——愛麗絲",
-"「把白玫瑰塗成紅的，忙碌裡也要排整齊。」——紙牌人",
-"「願你今天的任務，都像茶會一樣順利。」"
-];
+var FOOTER_QUOTES = [];
+CARDS.forEach(function (card) {
+(CHARACTER_QUOTES[card.id] || []).forEach(function (q) {
+FOOTER_QUOTES.push("「" + q + "」——" + card.name);
+});
+});
 (function showRandomQuote() {
 var el = $("footer-quote");
 if (!el) return;

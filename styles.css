@@ -396,19 +396,38 @@ h2::after {
 }
 .draw-card.is-dragging { cursor: grabbing; }
 .draw-card.is-dragging .draw-card-inner { transition: none; }
-.draw-stage.is-awaiting-flip {
-  animation: draw-card-float 2.6s ease-in-out infinite;
+.draw-card.is-awaiting-flip {
+  animation: draw-card-breathe 2.4s ease-in-out infinite;
+  will-change: transform;
 }
-.draw-stage.is-awaiting-flip.is-dragging { animation-play-state: paused; }
-@keyframes draw-card-float {
-  0%, 100% {
-    transform: translateY(0);
-    filter: drop-shadow(0 6px 14px rgba(217, 171, 74, 0.25));
-  }
-  50% {
-    transform: translateY(-8px);
-    filter: drop-shadow(0 14px 26px rgba(255, 205, 80, 0.55));
-  }
+.draw-card.is-awaiting-flip.is-dragging { animation-play-state: paused; }
+@keyframes draw-card-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-12px) scale(1.025); }
+}
+/* 等待翻開的金色光暈（卡牌後方呼吸發光） */
+.draw-card.is-awaiting-flip::before {
+  content: "";
+  position: absolute;
+  inset: -22px;
+  z-index: 0;
+  border-radius: 32px;
+  pointer-events: none;
+  background: radial-gradient(ellipse 70% 62% at 50% 50%, rgba(255, 214, 110, 0.75), rgba(255, 190, 80, 0.32) 55%, transparent 75%);
+  animation: draw-card-glow 2.4s ease-in-out infinite;
+}
+.draw-card.is-awaiting-flip.is-dragging::before { animation-play-state: paused; }
+@keyframes draw-card-glow {
+  0%, 100% { opacity: 0.45; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+.draw-card .draw-card-inner { z-index: 1; }
+.draw-card.is-awaiting-flip .draw-back {
+  animation: draw-back-glow 2.4s ease-in-out infinite;
+}
+@keyframes draw-back-glow {
+  0%, 100% { box-shadow: 0 8px 22px rgba(217, 171, 74, 0.35), 0 0 18px rgba(255, 205, 80, 0.35); }
+  50% { box-shadow: 0 18px 38px rgba(217, 171, 74, 0.55), 0 0 42px rgba(255, 205, 80, 0.8); }
 }
 .draw-card.is-awaiting-flip .draw-back-text {
   animation: draw-hint-pulse 1.6s ease-in-out infinite;
@@ -501,7 +520,9 @@ h2::after {
   .draw-card.is-flipping .draw-face::after,
   .draw-card.is-legendary-draw::before,
   .draw-card.is-legendary-draw::after,
-  .draw-stage.is-awaiting-flip,
+  .draw-card.is-awaiting-flip,
+  .draw-card.is-awaiting-flip::before,
+  .draw-card.is-awaiting-flip .draw-back,
   .draw-card.is-awaiting-flip .draw-back-text { animation: none; }
 }
 .draw-result { text-align: center; min-height: 1.6em; }
@@ -1197,47 +1218,101 @@ h2::after {
   background-size: 240% 100%;
   animation-duration: 3s;
 }
-/* 綻放玫瑰：左上角小朵，不擋人物臉部 */
+/* 精緻玫瑰：三層花瓣綻放＋枝蔓垂落，左上角不擋人物臉部 */
 .legendary-rose {
   position: absolute;
-  top: 7px;
-  left: 7px;
-  width: 56px;
-  height: 56px;
+  top: 1px;
+  left: 1px;
+  width: 76px;
+  height: 111px;
   z-index: 5;
   pointer-events: none;
   overflow: visible;
-  filter: drop-shadow(0 2px 6px rgba(60, 8, 24, 0.55)) drop-shadow(0 0 9px rgba(255, 150, 170, 0.55));
+  filter: drop-shadow(0 2px 6px rgba(60, 8, 24, 0.55)) drop-shadow(0 0 9px rgba(255, 150, 170, 0.5));
   animation: rose-sway 5.2s ease-in-out infinite;
-  transform-origin: 50% 88%;
+  transform-origin: 40% 8%;
 }
-.album-cell .legendary-rose { width: 46px; height: 46px; top: 5px; left: 5px; }
+.album-cell .legendary-rose { width: 62px; height: 90px; top: 0; left: 0; }
 .album-cell.is-locked .legendary-rose { filter: grayscale(0.85); opacity: 0.85; }
 .legendary-rose .rose-petal {
-  fill: url(#icon-grad-wine);
-  stroke: rgba(255, 233, 168, 0.9);
-  stroke-width: 1.1;
-  stroke-linejoin: round;
-  transform-box: view-box;
-  transform-origin: 32px 30px;
-  animation: rose-bloom 5.2s ease-in-out infinite;
-}
-.legendary-rose .rose-leaf {
-  fill: url(#icon-grad-teal);
-  stroke: rgba(232, 200, 119, 0.85);
+  stroke: rgba(255, 220, 228, 0.75);
   stroke-width: 0.9;
   stroke-linejoin: round;
   transform-box: view-box;
-  transform-origin: 32px 38px;
+  transform-origin: 38px 36px;
+  animation: rose-bloom 5.2s ease-in-out infinite;
+}
+.legendary-rose .rose-petal-outer { fill: url(#rose-grad-outer); }
+.legendary-rose .rose-petal-mid { fill: url(#rose-grad-mid); }
+.legendary-rose .rose-petal-inner { fill: url(#rose-grad-inner); }
+.legendary-rose .rose-sepal {
+  fill: url(#rose-grad-leaf);
+  stroke: rgba(232, 200, 119, 0.7);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.legendary-rose .rose-vine {
+  transform-box: view-box;
+  transform-origin: 34px 48px;
+  animation: rose-vine-sway 5.2s ease-in-out infinite;
+}
+.legendary-rose .rose-stem {
+  fill: none;
+  stroke: #3f6b3a;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.legendary-rose .rose-stem-thin { stroke-width: 1.9; opacity: 0.9; }
+.legendary-rose .rose-tendril {
+  fill: none;
+  stroke: #5d8a52;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.legendary-rose .rose-vine-leaf {
+  fill: url(#rose-grad-leaf);
+  stroke: rgba(232, 200, 119, 0.65);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
   animation: rose-leaf-sway 5.2s ease-in-out infinite;
 }
-.legendary-rose .rose-leaf-right { animation-delay: 0.5s; }
+.legendary-rose .rose-leaf-vein {
+  fill: none;
+  stroke: rgba(220, 240, 200, 0.75);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+.legendary-rose .rose-bud {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: rose-bud-sway 5.2s ease-in-out infinite;
+}
+.legendary-rose .rose-bud-petal {
+  fill: url(#rose-grad-mid);
+  stroke: rgba(255, 220, 228, 0.8);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.legendary-rose .rose-bud-sepal {
+  fill: url(#rose-grad-leaf);
+  stroke: rgba(232, 200, 119, 0.65);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+.legendary-rose .rose-bud-line {
+  fill: none;
+  stroke: rgba(255, 235, 240, 0.9);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
 .legendary-rose .rose-center {
   fill: #c93a5c;
   stroke: rgba(255, 233, 168, 0.95);
   stroke-width: 1.1;
   transform-box: view-box;
-  transform-origin: 32px 30px;
+  transform-origin: 38px 36px;
   animation: rose-center-pulse 5.2s ease-in-out infinite;
 }
 .legendary-rose .rose-spiral {
@@ -1246,19 +1321,28 @@ h2::after {
   stroke-width: 1.4;
   stroke-linecap: round;
 }
+.legendary-rose .rose-spiral-inner { stroke-width: 1.1; }
 @keyframes rose-bloom {
-  0% { transform: scale(0.58) rotate(-14deg); opacity: 0.82; }
-  42% { transform: scale(1.06) rotate(3deg); opacity: 1; }
+  0% { transform: scale(0.52) rotate(-16deg); opacity: 0.8; }
+  42% { transform: scale(1.07) rotate(3deg); opacity: 1; }
   68% { transform: scale(1) rotate(-2deg); opacity: 1; }
-  100% { transform: scale(0.58) rotate(-14deg); opacity: 0.82; }
+  100% { transform: scale(0.52) rotate(-16deg); opacity: 0.8; }
 }
 @keyframes rose-sway {
-  0%, 100% { transform: rotate(-2.5deg); }
-  50% { transform: rotate(2.5deg); }
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes rose-vine-sway {
+  0%, 100% { transform: rotate(-3.2deg); }
+  50% { transform: rotate(3.2deg); }
 }
 @keyframes rose-leaf-sway {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes rose-bud-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
 }
 @keyframes rose-center-pulse {
   0%, 100% { transform: scale(0.82); }
@@ -1267,7 +1351,9 @@ h2::after {
 @media (prefers-reduced-motion: reduce) {
   .legendary-rose,
   .legendary-rose .rose-petal,
-  .legendary-rose .rose-leaf,
+  .legendary-rose .rose-vine,
+  .legendary-rose .rose-vine-leaf,
+  .legendary-rose .rose-bud,
   .legendary-rose .rose-center { animation: none; }
 }
 
@@ -1308,7 +1394,7 @@ body.lightbox-open { overflow: hidden; }
   pointer-events: auto;
 }
 .lightbox-card .game-card .card-line { display: none; }
-.lightbox-card .legendary-rose { width: 68px; height: 68px; }
+.lightbox-card .legendary-rose { width: 88px; height: 128px; }
 .lightbox-quote {
   margin: 0;
   text-align: center;
