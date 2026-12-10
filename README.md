@@ -104,7 +104,7 @@
    所以開啟 JWT 驗證仍然可以正常使用。
 5. 在 Edge Functions 頁面找到 **Secrets**（管理密鑰），
    新增一筆：名稱 `GEMINI_API_KEY`，值貼上第 1 步的 Gemini API key。
-   （選用）也可以加 `GEMINI_MODEL` 指定模型，不加預設用 `gemini-2.5-flash`。
+   （選用）也可以加 `GEMINI_MODEL` 指定模型，不加預設用 `gemini-3.5-flash-lite`。
 6. 複製這個函式的網址，長得像
    `https://xxxx.supabase.co/functions/v1/character-reply`。
 7. 回到 GitHub 打開 `config.js`，把網址填進 `AI_REPLY_ENDPOINT`

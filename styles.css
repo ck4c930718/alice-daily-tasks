@@ -21,8 +21,9 @@ body {
   color: var(--ink);
   font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(217, 171, 74, 0.35), transparent 60%),
-    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(178, 58, 91, 0.22), transparent 60%),
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(217, 171, 74, 0.32), transparent 60%),
+    linear-gradient(180deg, rgba(36, 26, 61, 0.55) 0%, rgba(36, 26, 61, 0.72) 45%, rgba(27, 19, 48, 0.88) 100%),
+    url("assets/bg-rabbit-hole.webp") center top / cover no-repeat fixed,
     linear-gradient(180deg, #2c2149 0%, #241a3d 45%, #1b1330 100%);
   min-height: 100vh;
 }
@@ -34,10 +35,33 @@ body {
 }
 
 .hero {
+  position: relative;
   text-align: center;
   color: var(--paper);
-  padding: 18px 8px 22px;
+  padding: 34px 18px 30px;
+  margin-bottom: 18px;
+  border-radius: 22px;
+  border: 2px solid var(--gold-bright);
+  outline: 3px double rgba(255, 233, 168, 0.75);
+  outline-offset: -10px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 0 60px rgba(36, 26, 61, 0.35);
+  background:
+    linear-gradient(180deg, rgba(36, 26, 61, 0.28), rgba(36, 26, 61, 0.62) 78%),
+    url("assets/bg-storybook.webp") center 38% / cover no-repeat;
+  overflow: hidden;
 }
+.hero::before,
+.hero::after {
+  content: "❦";
+  position: absolute;
+  top: 8px;
+  color: #ffe9a8;
+  font-size: 1.5rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.hero::before { left: 16px; }
+.hero::after { right: 16px; transform: scaleX(-1); }
 .hero-suits {
   letter-spacing: 0.6em;
   color: var(--gold-bright);
@@ -53,8 +77,13 @@ body {
 .hero-sub {
   margin: 12px auto 0;
   max-width: 34em;
-  color: #e9ddc0;
+  color: #fff6dd;
   line-height: 1.7;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+  background: rgba(36, 26, 61, 0.42);
+  border: 1px solid rgba(255, 233, 168, 0.45);
+  border-radius: 999px;
+  padding: 6px 18px;
 }
 
 .banner {
@@ -68,17 +97,49 @@ body {
 }
 
 .panel {
-  background: linear-gradient(180deg, var(--paper), var(--paper-dim));
-  border: 1px solid var(--line);
-  outline: 3px double rgba(185, 138, 47, 0.35);
+  position: relative;
+  background: linear-gradient(180deg, rgba(253, 248, 236, 0.96), rgba(246, 236, 212, 0.94));
+  border: 1px solid var(--gold-bright);
+  outline: 3px double rgba(185, 138, 47, 0.45);
   outline-offset: -8px;
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), inset 0 0 40px rgba(217, 171, 74, 0.12);
   padding: 22px;
   margin-bottom: 16px;
 }
+/* 各區塊的繪本插畫底紋（紙色遮罩確保文字可讀） */
+#gate {
+  background:
+    linear-gradient(180deg, rgba(253, 248, 236, 0.9), rgba(246, 236, 212, 0.93)),
+    url("assets/bg-rabbit-hole.webp") center / cover no-repeat;
+}
+#tab-tasks {
+  background:
+    linear-gradient(180deg, rgba(253, 248, 236, 0.93), rgba(246, 236, 212, 0.95)),
+    url("assets/bg-rabbit-hole.webp") center bottom / cover no-repeat;
+}
+#tab-draw,
+#tab-album {
+  background:
+    linear-gradient(180deg, rgba(253, 248, 236, 0.9), rgba(246, 236, 212, 0.94)),
+    url("assets/bg-croquet-garden.webp") center / cover no-repeat;
+}
+#tab-stories {
+  background:
+    linear-gradient(180deg, rgba(253, 248, 236, 0.9), rgba(246, 236, 212, 0.94)),
+    url("assets/bg-storybook.webp") center / cover no-repeat;
+}
 
 h2 { margin: 0 0 8px; font-size: 1.3rem; letter-spacing: 0.05em; }
+h2::before { content: "❦ "; color: var(--gold); }
+h2::after {
+  content: "";
+  display: block;
+  height: 3px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-bright), rgba(217, 171, 74, 0));
+}
 .muted { color: var(--ink-soft); line-height: 1.65; }
 .small { font-size: 0.88rem; }
 .error { color: var(--rose); line-height: 1.6; }
@@ -147,9 +208,11 @@ h2 { margin: 0 0 8px; font-size: 1.3rem; letter-spacing: 0.05em; }
   flex: 1 1 auto;
   padding: 11px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(217, 171, 74, 0.55);
-  background: rgba(253, 248, 236, 0.12);
-  color: #f3e8cd;
+  border: 1px solid rgba(255, 233, 168, 0.75);
+  background: rgba(36, 26, 61, 0.62);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  color: #fff6dd;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
   letter-spacing: 0.06em;
 }
 .tab.is-active {
@@ -240,8 +303,9 @@ h2 { margin: 0 0 8px; font-size: 1.3rem; letter-spacing: 0.05em; }
   text-align: center;
   color: #f3e8cd;
   background:
-    repeating-conic-gradient(from 45deg, rgba(217, 171, 74, 0.16) 0deg 12deg, transparent 12deg 24deg),
-    linear-gradient(160deg, #4a3673, var(--plum-deep));
+    repeating-conic-gradient(from 45deg, rgba(217, 171, 74, 0.14) 0deg 12deg, transparent 12deg 24deg),
+    linear-gradient(160deg, rgba(74, 54, 115, 0.55), rgba(36, 26, 61, 0.82)),
+    url("assets/bg-storybook.webp") center / cover no-repeat;
   border: 2px solid var(--gold-bright);
   outline: 3px double rgba(217, 171, 74, 0.6);
   outline-offset: -10px;
@@ -329,9 +393,12 @@ h2 { margin: 0 0 8px; font-size: 1.3rem; letter-spacing: 0.05em; }
 /* 故事書 */
 .story-list { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
 .story-chapter {
-  border: 1px solid var(--line);
+  border: 1px solid var(--gold-bright);
+  outline: 3px double rgba(185, 138, 47, 0.3);
+  outline-offset: -6px;
   border-radius: 12px;
-  background: #fffdf6;
+  background: rgba(255, 253, 246, 0.92);
+  box-shadow: 0 8px 22px rgba(36, 26, 61, 0.16);
   padding: 16px 18px;
 }
 .story-chapter h3 { margin: 0 0 6px; font-size: 1.12rem; }
@@ -350,10 +417,23 @@ h2 { margin: 0 0 8px; font-size: 1.3rem; letter-spacing: 0.05em; }
 .story-body p { margin: 0 0 12px; text-indent: 2em; }
 .story-toggle { margin-top: 10px; }
 
-.footer { text-align: center; color: #cbbd97; padding-top: 6px; }
+.footer {
+  text-align: center;
+  color: #fff6dd;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+  background: rgba(36, 26, 61, 0.5);
+  border: 1px solid rgba(255, 233, 168, 0.4);
+  border-radius: 999px;
+  padding: 8px 16px;
+  max-width: 34em;
+  margin: 4px auto 0;
+}
 
 @media (max-width: 560px) {
-  .page { padding: 18px 10px 40px; }
+  body { background-attachment: scroll; }
+  .page { padding: 14px 10px 40px; }
+  .hero { padding: 26px 12px 22px; border-radius: 18px; }
+  .hero-sub { border-radius: 16px; }
   .panel { padding: 18px 16px; }
   .gate-actions .btn { flex: 1; }
   .album-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
