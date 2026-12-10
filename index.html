@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>愛麗絲的每日任務清單</title>
+<meta name="description" content="愛麗絲夢遊仙境風格的每日任務清單：完成任務抽人物卡，集齊組合解鎖故事。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="hero-suits" aria-hidden="true">♠ ♥ ♦ ♣</div>
+    <h1>愛麗絲的每日任務清單</h1>
+    <p class="hero-sub">完成今日的任務，翻開一張仙境人物卡；集齊組合，故事書就會為你打開。</p>
+  </header>
+
+  <div id="local-banner" class="banner" hidden>
+    目前是<strong>本機預覽模式</strong>：尚未設定共享後端，任務與收藏只會保存在這台裝置的瀏覽器裡，無法與另一人同步。設定方式請看 README。
+  </div>
+
+  <!-- 房間入口 -->
+  <section id="gate" class="panel gate">
+    <h2>進入仙境房間</h2>
+    <p class="muted">兩個人輸入相同的房間代碼與密碼，就能共用同一份任務與收藏。第一次使用請先建立房間，之後用「加入房間」進入。</p>
+    <label class="field">
+      <span>房間代碼</span>
+      <input id="room-code" type="text" autocomplete="off" placeholder="例如：alice-tea-party">
+    </label>
+    <label class="field">
+      <span>房間密碼</span>
+      <input id="room-password" type="password" autocomplete="current-password" placeholder="請用一組夠長、不要與其他帳號相同的密碼">
+    </label>
+    <div class="gate-actions">
+      <button id="btn-join" class="btn btn-primary" type="button">加入房間</button>
+      <button id="btn-create" class="btn btn-ghost" type="button">建立新房間</button>
+    </div>
+    <p id="gate-error" class="error" role="alert" hidden></p>
+  </section>
+
+  <!-- 主程式 -->
+  <main id="app" hidden>
+    <div class="room-bar panel">
+      <div>
+        <span class="room-label">房間</span>
+        <strong id="room-name"></strong>
+        <span id="sync-status" class="sync-status"></span>
+      </div>
+      <button id="btn-leave" class="btn btn-small btn-ghost" type="button">離開房間</button>
+    </div>
+
+    <nav class="tabs" aria-label="主要分頁">
+      <button class="tab is-active" type="button" data-tab="tasks">今日任務</button>
+      <button class="tab" type="button" data-tab="draw">抽卡 <span id="tab-credits" class="badge">0</span></button>
+      <button class="tab" type="button" data-tab="album">卡牌圖鑑</button>
+      <button class="tab" type="button" data-tab="stories">故事書</button>
+    </nav>
+
+    <!-- 今日任務 -->
+    <section id="tab-tasks" class="panel tab-panel">
+      <div class="section-head">
+        <h2>今日任務</h2>
+        <p id="task-progress" class="muted"></p>
+      </div>
+      <form id="task-form" class="task-form">
+        <input id="task-input" type="text" maxlength="120" placeholder="寫下今天想完成的一件事…" autocomplete="off">
+        <button class="btn btn-primary" type="submit">加入</button>
+      </form>
+      <ul id="task-list" class="task-list"></ul>
+      <p id="task-empty" class="muted empty-note" hidden>清單是空的。寫下第一項任務，開始今天的仙境冒險吧。</p>
+      <p class="muted small">每完成一項任務可獲得 1 次抽卡機會。未完成的任務會留到明天，已完成的會在換日後自動封存。</p>
+    </section>
+
+    <!-- 抽卡 -->
+    <section id="tab-draw" class="panel tab-panel" hidden>
+      <div class="section-head">
+        <h2>抽卡舞台</h2>
+        <p class="muted">可抽次數：<strong id="draw-credits">0</strong></p>
+      </div>
+      <div class="draw-stage">
+        <div id="draw-card" class="draw-card" aria-live="polite">
+          <div class="draw-card-inner">
+            <div class="draw-face draw-back">
+              <div class="card-back-pattern" aria-hidden="true">♠ ♥ ♦ ♣</div>
+              <p>完成任務後<br>來翻開一張卡</p>
+            </div>
+            <div class="draw-face draw-front" id="draw-front"></div>
+          </div>
+        </div>
+      </div>
+      <p id="draw-result" class="draw-result muted"></p>
+      <div class="draw-actions">
+        <button id="btn-draw" class="btn btn-primary btn-large" type="button">抽一張卡</button>
+      </div>
+    </section>
+
+    <!-- 卡牌圖鑑 -->
+    <section id="tab-album" class="panel tab-panel" hidden>
+      <div class="section-head">
+        <h2>卡牌圖鑑</h2>
+        <p id="album-progress" class="muted"></p>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div id="album-bar" class="progress-bar"></div></div>
+      <div id="album-grid" class="album-grid"></div>
+    </section>
+
+    <!-- 故事書 -->
+    <section id="tab-stories" class="panel tab-panel" hidden>
+      <div class="section-head">
+        <h2>故事書</h2>
+        <p id="story-progress" class="muted"></p>
+      </div>
+      <div id="story-list" class="story-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer muted small">♠ ♥ ♦ ♣　願你今天的任務，都像茶會一樣順利。</footer>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
