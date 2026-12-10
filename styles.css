@@ -16,10 +16,14 @@
 
 * { box-sizing: border-box; }
 
+button, input, select, textarea { font: inherit; }
+
 body {
   margin: 0;
   color: var(--ink);
   font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   background:
     radial-gradient(ellipse 80% 50% at 50% -10%, rgba(217, 171, 74, 0.32), transparent 60%),
     linear-gradient(180deg, rgba(36, 26, 61, 0.55) 0%, rgba(36, 26, 61, 0.72) 45%, rgba(27, 19, 48, 0.88) 100%),
@@ -85,6 +89,7 @@ body {
 .hero h1 {
   margin: 0;
   font-size: clamp(1.7rem, 6vw, 2.6rem);
+  font-weight: 900;
   letter-spacing: 0.08em;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
 }
@@ -190,6 +195,7 @@ body {
 h2 {
   margin: 0 0 8px;
   font-size: 1.35rem;
+  font-weight: 900;
   letter-spacing: 0.08em;
   color: var(--plum-deep);
   text-shadow: 0 1px 0 rgba(255, 246, 207, 0.9), 0 0 14px rgba(217, 171, 74, 0.35);
@@ -517,7 +523,7 @@ h2::after {
   line-height: 1.15;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
 }
-.game-card .card-name { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.08em; }
+.game-card .card-name { font-size: 1.35rem; font-weight: 900; letter-spacing: 0.08em; }
 .game-card .card-rarity { margin-top: 4px; font-size: 0.9rem; letter-spacing: 0.3em; }
 .game-card .card-line { margin-top: 10px; font-size: 0.92rem; line-height: 1.65; opacity: 0.95; }
 /* 稀有度分級：普通樸素、稀有銀紫、傳奇金色多層雕花＋光暈動效 */
@@ -735,7 +741,7 @@ h2::after {
   box-shadow: 0 8px 22px rgba(36, 26, 61, 0.16);
   padding: 16px 18px;
 }
-.story-chapter h3 { margin: 0 0 6px; font-size: 1.12rem; }
+.story-chapter h3 { margin: 0 0 6px; font-size: 1.12rem; font-weight: 900; letter-spacing: 0.04em; }
 .story-combo { color: var(--gold); font-size: 0.92rem; letter-spacing: 0.08em; }
 .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
 .chip {
