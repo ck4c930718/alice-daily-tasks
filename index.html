@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+TC:wght@600;700;900&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261211r">
+<link rel="stylesheet" href="styles.css?v=20261211s">
 </head>
 <body>
 <!-- 仙境故事小圖示定義（全站共用，金色精緻線條） -->
@@ -144,6 +144,7 @@
       <button class="tab" type="button" data-tab="draw">抽卡 <span id="tab-credits" class="badge">0</span></button>
       <button class="tab" type="button" data-tab="album">卡牌圖鑑</button>
       <button class="tab" type="button" data-tab="stories">故事書</button>
+      <button class="tab" type="button" data-tab="memories">回憶</button>
     </nav>
 
     <!-- 今日任務 -->
@@ -196,6 +197,16 @@
       <div id="album-grid" class="album-grid"></div>
     </section>
 
+    <!-- 回憶 -->
+    <section id="tab-memories" class="panel tab-panel" hidden>
+      <div class="section-head">
+        <h2>回憶</h2>
+        <p id="memory-progress" class="muted"></p>
+      </div>
+      <div id="memory-list" class="memory-list"></div>
+      <p id="memory-empty" class="muted empty-note" hidden>還沒有回憶。完成一項任務後，這裡會替你們把那一天珍藏起來。</p>
+    </section>
+
     <!-- 故事書 -->
     <section id="tab-stories" class="panel tab-panel" hidden>
       <div class="section-head">
@@ -221,7 +232,7 @@
   </div>
 </div>
 
-<script src="config.js?v=20261211r"></script>
-<script src="app.js?v=20261211r"></script>
+<script src="config.js?v=20261211s"></script>
+<script src="app.js?v=20261211s"></script>
 </body>
 </html>

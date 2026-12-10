@@ -158,6 +158,17 @@ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
 }
 }
 
+function taipeiDateOf(iso) {
+if (!iso) return null;
+var d = new Date(iso);
+if (isNaN(d.getTime())) return null;
+try {
+return new Intl.DateTimeFormat("en-CA", {
+timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"
+}).format(d);
+} catch (e) { return null; }
+}
+
 function freshState() {
 return {
 version: 1,
@@ -166,6 +177,7 @@ tasks: [],
 totalCompletedEver: 0,
 drawsUsed: 0,
 collection: {},
+history: [],
 lastRolloverDate: taipeiToday()
 };
 }
@@ -195,6 +207,30 @@ Object.keys(raw.collection).forEach(function (id) {
 var n = Math.floor(Number(raw.collection[id]) || 0);
 if (CARD_BY_ID[id] && n > 0) s.collection[id] = n;
 });
+}
+if (Array.isArray(raw.history)) {
+var seenHistory = {};
+s.history = raw.history.filter(function (h) {
+return h && typeof h.title === "string" && h.title &&
+(typeof h.completedAt === "string" || typeof h.date === "string");
+}).map(function (h) {
+var completedAt = typeof h.completedAt === "string" ? h.completedAt : null;
+var date = typeof h.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h.date)
+? h.date : taipeiDateOf(completedAt);
+return {
+id: typeof h.id === "string" ? h.id : "",
+title: h.title,
+date: date,
+completedAt: completedAt
+};
+}).filter(function (h) {
+if (!h.date) return false;
+if (h.id) {
+if (seenHistory[h.id]) return false;
+seenHistory[h.id] = true;
+}
+return true;
+}).slice(-1000);
 }
 if (typeof raw.lastRolloverDate === "string") s.lastRolloverDate = raw.lastRolloverDate;
 return s;
@@ -474,7 +510,7 @@ document.querySelectorAll(".tab").forEach(function (tab) {
 tab.addEventListener("click", function () {
 document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("is-active");});
 tab.classList.add("is-active");
-["tasks", "draw", "album", "stories"].forEach(function (name) {
+["tasks", "draw", "album", "stories", "memories"].forEach(function (name) {
 $("tab-" + name).hidden = name!== tab.dataset.tab;
 });
 });
@@ -523,9 +559,15 @@ if (!state) return;
 pruneSelectedTasks();
 var selected = state.tasks.filter(function (t) { return selectedTaskIds[t.id] && !t.completed;});
 if (!selected.length) { renderTasks(); return; }
+var nowIso = new Date().toISOString();
+var today = taipeiToday();
 selected.forEach(function (task) {
 task.completed = true;
-task.completedDate = taipeiToday();
+task.completedDate = today;
+if (!state.history.some(function (h) { return h.id === task.id; })) {
+state.history.push({ id: task.id, title: task.title, date: today, completedAt: nowIso });
+if (state.history.length > 1000) state.history = state.history.slice(-1000);
+}
 if (!task.creditGranted) {
 task.creditGranted = true;
 state.totalCompletedEver += 1;
@@ -1118,9 +1160,73 @@ openCardLightbox(lastDrawnCard, true);
 }
 })();
 
+function formatMemoryDate(dateStr) {
+var parts = dateStr.split("-");
+if (parts.length !== 3) return dateStr;
+var weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+var d = new Date(Date.UTC(+parts[0], +parts[1] - 1, +parts[2]));
+return parts[0] + "年" + (+parts[1]) + "月" + (+parts[2]) + "日（星期" + weekdays[d.getUTCDay()] + "）";
+}
+
+function formatMemoryTime(iso) {
+if (!iso) return "";
+var d = new Date(iso);
+if (isNaN(d.getTime())) return "";
+try {
+return new Intl.DateTimeFormat("zh-TW", {
+timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hour12: false
+}).format(d);
+} catch (e) { return ""; }
+}
+
+function renderMemories() {
+var list = $("memory-list");
+if (!list) return;
+list.innerHTML = "";
+var history = (state.history || []).slice().sort(function (a, b) {
+var ka = a.completedAt || (a.date + "T00:00:00");
+var kb = b.completedAt || (b.date + "T00:00:00");
+return kb < ka ? -1 : kb > ka ? 1 : 0;
+});
+$("memory-empty").hidden = history.length > 0;
+$("memory-progress").textContent = history.length ? "共 " + history.length + " 段回憶" : "";
+var currentDate = null;
+var groupList = null;
+history.forEach(function (h) {
+if (h.date !== currentDate) {
+currentDate = h.date;
+var group = document.createElement("section");
+group.className = "memory-group";
+var head = document.createElement("h3");
+head.className = "memory-date";
+head.textContent = formatMemoryDate(h.date);
+groupList = document.createElement("ul");
+groupList.className = "memory-items";
+group.appendChild(head);
+group.appendChild(groupList);
+list.appendChild(group);
+}
+var li = document.createElement("li");
+li.className = "memory-item";
+var title = document.createElement("span");
+title.className = "memory-title";
+title.textContent = h.title;
+li.appendChild(title);
+var time = formatMemoryTime(h.completedAt);
+if (time) {
+var timeEl = document.createElement("span");
+timeEl.className = "memory-time";
+timeEl.textContent = time;
+li.appendChild(timeEl);
+}
+groupList.appendChild(li);
+});
+}
+
 function renderAll() {
 if (!state) return;
 renderTasks();
+renderMemories();
 renderDraw();
 renderAlbum();
 renderStories();
