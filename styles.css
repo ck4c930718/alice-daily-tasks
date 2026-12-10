@@ -335,7 +335,7 @@ h2::after {
   height: 26px;
   flex: 0 0 auto;
   cursor: pointer;
-  accent-color: var(--teal);
+  accent-color: #9c3049;
 }
 .task-title { flex: 1; line-height: 1.55; overflow-wrap: anywhere; }
 .task-item.is-done .task-title { text-decoration: line-through; color: var(--ink-soft); }
