@@ -1309,13 +1309,13 @@ $("plaque-name").textContent = ch.name;
 $("plaque-crystals").textContent = state.crystals;
 var plaqueImg = $("plaque-img");
 if (plaqueImg.getAttribute("src") !== imgPath) plaqueImg.setAttribute("src", imgPath);
-plaqueImg.alt = ch.name + "（" + outfit.name + "）";
+plaqueImg.alt = "";
 $("character-crystals").textContent = state.crystals;
 $("character-name-display").textContent = ch.name;
 $("character-outfit-display").textContent = "・" + (ch.gender === "male" ? "男角色" : "女角色") + "・" + outfit.name;
 var img = $("character-img");
 if (img.getAttribute("src") !== imgPath) img.setAttribute("src", imgPath);
-img.alt = ch.name + "的角色模型（" + outfit.name + "）";
+img.alt = "";
 var nameInput = $("character-name-input");
 if (document.activeElement !== nameInput) nameInput.value = ch.name;
 ["male", "female"].forEach(function (gender) {
@@ -1334,7 +1334,7 @@ card.className = "outfit-card" + (wearing ? " is-wearing" : "") + (owned ? " is-
 var thumb = document.createElement("img");
 thumb.className = "outfit-img";
 thumb.src = characterImagePath(ch.gender, item.id);
-thumb.alt = item.name + "預覽";
+thumb.alt = "";
 thumb.loading = "lazy";
 thumb.onerror = function () { thumb.classList.add("is-missing"); };
 thumb.onload = function () { thumb.classList.remove("is-missing"); };

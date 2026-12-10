@@ -1575,7 +1575,6 @@ body.lightbox-open { overflow: hidden; }
   box-shadow: inset 0 0 34px rgba(217, 171, 74, 0.22), 0 12px 28px rgba(36, 26, 61, 0.2);
   overflow: hidden;
 }
-.character-fallback { color: var(--ink-soft); letter-spacing: 0.08em; }
 .character-img {
   position: absolute;
   inset: 0;
