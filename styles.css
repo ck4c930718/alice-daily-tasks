@@ -467,7 +467,6 @@ h2::after {
   .draw-card.is-legendary-draw::after,
 }
 .draw-result { text-align: center; min-height: 1.6em; }
-.draw-actions { text-align: center; padding-bottom: 6px; }
 
 /* 卡牌本體（抽卡正面與圖鑑共用） */
 .game-card {
@@ -1382,6 +1381,102 @@ body.lightbox-open { overflow: hidden; }
   background-size: 240% 100%;
   animation: legendary-sheen 3s ease-in-out infinite;
   z-index: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-card.rarity-legendary,
+  .game-card.rarity-legendary::after { animation: none; }
+}
+
+/* ===== 傳說卡宮廷鎏金邊框（最終版，檔尾確保不被覆蓋）=====
+   多層鎏金雕花＋宮廷紋章角飾（捲草＋冠冕/盾徽/菱形寶石，無圓圈圈裝飾）
+   ＋深酒紅/深紫襯底金線＋流光光暈；圖鑑/抽卡/放大共用 cardHTML 故全套用。 */
+:root {
+  --crest-crown: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2054%22%3E%3Cg%20stroke%3D%22%237a4d0d%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%2044%20L6%2016%20L28%2030%20L48%208%20L68%2030%20L90%2016%20L86%2044%20Z%22%20fill%3D%22%23f0cd72%22%2F%3E%3Cpath%20d%3D%22M10%2044%20L6%2016%20L28%2030%20L48%208%20L68%2030%20L90%2016%20L86%2044%22%20fill%3D%22none%22%20stroke%3D%22%23fff3b0%22%20stroke-width%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M8%2044%20H88%20L85%2051%20H11%20Z%22%20fill%3D%22%23c9932e%22%2F%3E%3Cpath%20d%3D%22M48%2018%20L55%2028%20L48%2038%20L41%2028%20Z%22%20fill%3D%22%238e2a44%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L29%2036%20L24%2042%20L19%2036%20Z%22%20fill%3D%22%235b2a86%22%2F%3E%3Cpath%20d%3D%22M72%2030%20L77%2036%20L72%2042%20L67%2036%20Z%22%20fill%3D%22%235b2a86%22%2F%3E%3Cpath%20d%3D%22M48%202%20L52%207%20L48%2012%20L44%207%20Z%22%20fill%3D%22%23ffe9a8%22%2F%3E%3Cpath%20d%3D%22M6%209%20L10%2013%20L6%2017%20L2%2013%20Z%22%20fill%3D%22%23ffe9a8%22%2F%3E%3Cpath%20d%3D%22M90%209%20L94%2013%20L90%2017%20L86%2013%20Z%22%20fill%3D%22%23ffe9a8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --crest-shield: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2072%2072%22%3E%3Cg%20stroke%3D%22%237a4d0d%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M36%204%20L60%2012%20V34%20C60%2052%2050%2062%2036%2068%20C22%2062%2012%2052%2012%2034%20V12%20Z%22%20fill%3D%22%234a1530%22%2F%3E%3Cpath%20d%3D%22M36%2010%20L54%2016%20V34%20C54%2048%2046%2056%2036%2061%20C26%2056%2018%2048%2018%2034%20V16%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23f6d67c%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M36%2018%20L44%2032%20L36%2048%20L28%2032%20Z%22%20fill%3D%22%23f0cd72%22%2F%3E%3Cpath%20d%3D%22M36%2025%20L40%2032%20L36%2041%20L32%2032%20Z%22%20fill%3D%22%238e2a44%22%2F%3E%3Cpath%20d%3D%22M18%2024%20q-8%202%20-9%2010%20q7%201%2011%20-5%20Z%22%20fill%3D%22%23c9932e%22%2F%3E%3Cpath%20d%3D%22M54%2024%20q8%202%209%2010%20q-7%201%20-11%20-5%20Z%22%20fill%3D%22%23c9932e%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --crest-gem: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2056%22%3E%3Cg%20stroke%3D%22%237a4d0d%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%203%20L32%2020%20L18%2053%20L4%2020%20Z%22%20fill%3D%22%238e2a44%22%2F%3E%3Cpath%20d%3D%22M4%2020%20H32%20M18%203%20L11%2020%20L18%2053%20M18%203%20L25%2020%20L18%2053%22%20fill%3D%22none%22%20stroke%3D%22%23f6d67c%22%20stroke-width%3D%221.3%22%2F%3E%3Cpath%20d%3D%22M18%2010%20L24%2020%20L18%2034%20L12%2020%20Z%22%20fill%3D%22%23c94f6d%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+.draw-card { cursor: pointer; }
+.game-card.rarity-legendary {
+  border: 8px solid transparent;
+  outline: 5px double rgba(255, 240, 190, 1);
+  outline-offset: -19px;
+  background:
+    linear-gradient(165deg, var(--card-a, #6b5b95), var(--card-b, #3a2b57)) padding-box,
+    conic-gradient(from 210deg, #5e3a08, #8a5a12, #d4af37, #fff8dc, #f6d67c, #7a4d0d, #e9c766, #fff3b0, #b8860b, #5e3a08) border-box;
+  box-shadow:
+    0 0 0 1px rgba(62, 38, 6, 0.98),
+    0 0 0 3px rgba(246, 214, 124, 0.75),
+    0 0 0 5px rgba(74, 21, 48, 0.9),
+    0 0 0 6px rgba(212, 175, 55, 0.65),
+    0 0 44px rgba(255, 205, 92, 0.95),
+    0 0 110px rgba(190, 120, 40, 0.65),
+    inset 0 0 0 1px rgba(255, 248, 220, 0.8),
+    inset 0 0 0 7px rgba(74, 21, 48, 0.45),
+    inset 0 0 0 8px rgba(246, 214, 124, 0.6),
+    inset 0 0 54px rgba(74, 21, 48, 0.55);
+  animation: legendary-palace-glow 2.8s ease-in-out infinite;
+}
+@keyframes legendary-palace-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(62,38,6,.98), 0 0 0 3px rgba(246,214,124,.65), 0 0 0 5px rgba(74,21,48,.9), 0 0 0 6px rgba(212,175,55,.55), 0 0 34px rgba(255,205,92,.8), 0 0 84px rgba(190,120,40,.5), inset 0 0 0 1px rgba(255,248,220,.7), inset 0 0 0 7px rgba(74,21,48,.4), inset 0 0 0 8px rgba(246,214,124,.5), inset 0 0 44px rgba(74,21,48,.48); }
+  50% { box-shadow: 0 0 0 1px rgba(62,38,6,1), 0 0 0 3px rgba(255,233,168,.95), 0 0 0 5px rgba(94,26,58,.95), 0 0 0 6px rgba(255,220,130,.85), 0 0 56px rgba(255,220,130,1), 0 0 128px rgba(217,171,74,.75), inset 0 0 0 1px rgba(255,248,220,.95), inset 0 0 0 7px rgba(74,21,48,.5), inset 0 0 0 8px rgba(255,233,168,.8), inset 0 0 62px rgba(74,21,48,.6); }
+}
+.game-card.rarity-legendary::before {
+  inset: 8px;
+  border: 2px solid rgba(255, 240, 190, 1);
+  outline: 4px double rgba(212, 175, 55, 0.95);
+  outline-offset: 3px;
+  background:
+    var(--crest-crown) center top / 58px 33px no-repeat,
+    var(--crest-shield) center bottom / 40px 40px no-repeat,
+    var(--crest-gem) left center / 20px 31px no-repeat,
+    var(--crest-gem) right center / 20px 31px no-repeat,
+    var(--corner-gold-tl) left top / 56px 56px no-repeat,
+    var(--corner-gold-tr) right top / 56px 56px no-repeat,
+    var(--corner-gold-bl) left bottom / 56px 56px no-repeat,
+    var(--corner-gold-br) right bottom / 56px 56px no-repeat;
+  filter: drop-shadow(0 0 7px rgba(255, 215, 110, 0.9)) drop-shadow(0 2px 5px rgba(40, 18, 4, 0.55));
+  z-index: 3;
+}
+.album-cell .game-card.rarity-legendary::before {
+  background:
+    var(--crest-crown) center top / 46px 26px no-repeat,
+    var(--crest-shield) center bottom / 32px 32px no-repeat,
+    var(--crest-gem) left center / 16px 25px no-repeat,
+    var(--crest-gem) right center / 16px 25px no-repeat,
+    var(--corner-gold-tl) left top / 46px 46px no-repeat,
+    var(--corner-gold-tr) right top / 46px 46px no-repeat,
+    var(--corner-gold-bl) left bottom / 46px 46px no-repeat,
+    var(--corner-gold-br) right bottom / 46px 46px no-repeat;
+}
+.lightbox-card .game-card.rarity-legendary::before {
+  background:
+    var(--crest-crown) center top / 68px 38px no-repeat,
+    var(--crest-shield) center bottom / 48px 48px no-repeat,
+    var(--crest-gem) left center / 24px 37px no-repeat,
+    var(--crest-gem) right center / 24px 37px no-repeat,
+    var(--corner-gold-tl) left top / 64px 64px no-repeat,
+    var(--corner-gold-tr) right top / 64px 64px no-repeat,
+    var(--corner-gold-bl) left bottom / 64px 64px no-repeat,
+    var(--corner-gold-br) right bottom / 64px 64px no-repeat;
+}
+/* 冠冕紋章取代頂部小圖示，避免重疊擋臉 */
+.game-card.rarity-legendary .card-ornament { display: none; }
+.game-card.rarity-legendary::after {
+  background:
+    linear-gradient(115deg, transparent 32%, rgba(255, 240, 190, 0.42) 45%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 215, 110, 0.42) 55%, transparent 68%),
+    radial-gradient(ellipse 120% 105% at 50% 42%, transparent 62%, rgba(58, 14, 38, 0.38) 100%);
+  background-size: 240% 100%, 100% 100%;
+  animation: legendary-sheen 3s ease-in-out infinite;
+  z-index: 3;
+}
+.game-card.rarity-legendary .card-caption {
+  background: linear-gradient(180deg, transparent, rgba(58, 14, 38, 0.62) 36%, rgba(36, 10, 34, 0.94) 100%);
+}
+.game-card.rarity-legendary .card-name {
+  background: linear-gradient(180deg, rgba(122, 32, 58, 0.88), rgba(58, 14, 38, 0.92));
+  border: 1.5px solid rgba(246, 214, 124, 0.98);
+  outline: 2px double rgba(212, 175, 55, 0.85);
+  box-shadow: 0 2px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,246,207,.7), 0 0 20px rgba(255,215,110,.55);
 }
 @media (prefers-reduced-motion: reduce) {
   .game-card.rarity-legendary,

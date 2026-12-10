@@ -614,23 +614,28 @@ return '<div class="game-card rarity-' + card.rarity + '" style="--card-a:' + ca
 function renderDraw() {
 $("draw-credits").textContent = credits();
 $("tab-credits").textContent = credits();
-$("btn-draw").disabled = credits() <= 0 || drawing;
+// 無抽卡按鈕：閒置卡背提示依剩餘次數更新（等待翻開時不覆蓋提示）
+var stage = $("draw-card");
+if (stage && !pendingFlip && !stage.classList.contains("is-flipped")) setDrawHint(false);
 }
 
-/* 手動翻卡：抽卡後停在卡背等待，必須由使用者下一個手勢（點卡牌或橫滑）才翻開。
-   根因防護：pendingFlip 先以 ready=false 武裝 650ms，抽卡按鈕同一次點擊的
-   穿透/ghost click 落在卡牌上也不會誤翻；閒置時點卡面本身也能開始抽卡，
-   但該次點擊只負責抽卡、不翻開，避免使用者覺得「按了就自動翻」。 */
+/* 點卡抽卡＋手動翻卡：閒置點卡牌本身抽卡，抽卡後停在卡背呼吸等待，
+   必須由使用者下一個手勢（點卡牌或橫滑）才翻開。
+   根因防護：pendingFlip 先以 ready=false 武裝 650ms，抽卡同一次點擊的
+   穿透/ghost click 落在卡牌上也不會誤翻。 */
 function setDrawHint(waiting) {
 var stage = $("draw-card");
 var text = $("draw-back-text");
-if (text) text.innerHTML = waiting ? "點一下或滑動<br>翻開" : "完成任務後<br>來翻開一張卡";
+var flipped = stage.classList.contains("is-flipped");
+if (text) text.innerHTML = waiting ? "點一下或滑動<br>翻開"
+: (credits() > 0 ? "點一下卡牌<br>抽卡" : "完成任務後<br>來翻開一張卡");
 stage.classList.toggle("is-awaiting-flip", waiting);
 var wrap = $("draw-float");
-if (wrap) wrap.classList.toggle("is-waiting", waiting);
-stage.tabIndex = waiting ? 0 : -1;
-if (waiting) stage.setAttribute("aria-label", "點一下或滑動翻開卡牌");
-else stage.removeAttribute("aria-label");
+// 閒置卡背與等待翻開都呼吸起伏＋微微發光；翻開後停止
+if (wrap) wrap.classList.toggle("is-waiting", waiting || !flipped);
+stage.tabIndex = 0;
+stage.setAttribute("aria-label", waiting ? "點一下或滑動翻開卡牌"
+: (flipped ? "點擊放大觀看卡牌" : "點一下卡牌抽卡"));
 }
 
 function revealPendingFlip(direction) {
@@ -656,10 +661,14 @@ setTimeout(function () {
 stage.classList.remove("is-flipping");
 drawing = false;
 lastDrawnCard = pending.card;
+var wrapR = $("draw-float"); if (wrapR) wrapR.classList.remove("is-waiting");
+stage.tabIndex = 0;
+stage.setAttribute("aria-label", "點擊放大觀看卡牌");
 renderDraw();
 $("draw-result").textContent =
 "抽到了" + pending.card.name +
-(pending.isNew ? "，新卡入圖鑑！" : "，目前共收集 " + state.collection[pending.card.id] + " 張。");
+(pending.isNew ? "，新卡入圖鑑！" : "，目前共收集 " + state.collection[pending.card.id] + " 張。") +
+(credits() > 0 ? "點卡放大觀看，關閉後點卡抽下一張。" : "點卡放大觀看。");
 }, pending.reduceMotion ? 0 : 950);
 }
 
@@ -708,16 +717,20 @@ return;
 if (!drawing && !stage.classList.contains("is-flipped")) startDraw();
 });
 stage.addEventListener("keydown", function (e) {
-if (!pendingFlip || !pendingFlip.ready) return;
-if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
 e.preventDefault();
-revealPendingFlip(1);
-}
+if (pendingFlip) { if (pendingFlip.ready) revealPendingFlip(1); return; }
+if (!drawing && !stage.classList.contains("is-flipped")) startDraw();
 });
 })();
 
 function startDraw() {
-if (!state || drawing || pendingFlip || credits() <= 0) return;
+if (!state || drawing || pendingFlip) return;
+if (credits() <= 0) {
+$("draw-result").textContent = "目前沒有抽卡次數，完成任務後再來點卡抽卡。";
+setDrawHint(false);
+return;
+}
 drawing = true;
 lastDrawnCard = null;
 state.drawsUsed += 1;
@@ -748,7 +761,6 @@ setTimeout(function () {
 if (pendingFlip && pendingFlip.card === card) pendingFlip.ready = true;
 }, (!reduceMotion && wasFlipped) ? 950 : 650);
 }
-$("btn-draw").addEventListener("click", startDraw);
 
 /* ---------- 圖鑑 ---------- */
 function renderAlbum() {
@@ -966,7 +978,9 @@ return list[idx];
 }
 
 /* ---------- 卡牌放大檢視 ---------- */
-function openCardLightbox(card) {
+var lightboxFromDraw = false;
+function openCardLightbox(card, fromDraw) {
+lightboxFromDraw = !!fromDraw;
 var box = $("card-lightbox");
 if (!box || !card) return;
 $("lightbox-card").innerHTML = cardHTML(card, false);
@@ -983,6 +997,18 @@ if (!box || box.hidden) return;
 box.hidden = true;
 $("lightbox-card").innerHTML = "";
 document.body.classList.remove("lightbox-open");
+// 從抽卡放大關閉且還有次數：翻回卡背，點卡即可抽下一張（無按鈕流程）
+if (lightboxFromDraw && credits() > 0 && !pendingFlip && !drawing) {
+lightboxFromDraw = false;
+lastDrawnCard = null;
+var stage = $("draw-card");
+stage.classList.remove("is-flipped", "is-legendary-draw", "is-flipping");
+var inner = stage.querySelector(".draw-card-inner");
+if (inner) inner.style.transform = "";
+$("draw-result").textContent = "";
+setDrawHint(false);
+}
+lightboxFromDraw = false;
 }
 (function setupLightbox() {
 var box = $("card-lightbox");
@@ -1001,7 +1027,7 @@ stage.addEventListener("click", function () {
 if (pendingFlip || drawing || !lastDrawnCard) return;
 if (Date.now() < suppressDrawClickUntil) return;
 if (!stage.classList.contains("is-flipped")) return;
-openCardLightbox(lastDrawnCard);
+openCardLightbox(lastDrawnCard, true);
 });
 }
 })();
