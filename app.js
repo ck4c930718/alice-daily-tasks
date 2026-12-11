@@ -164,6 +164,8 @@ var config = window.ALICE_CONFIG || {};
 var SUPABASE_URL = (config.SUPABASE_URL || "").replace(/\/+$/, "");
 var SUPABASE_ANON_KEY = config.SUPABASE_ANON_KEY || "";
 var SHARED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+var VAPID_PUBLIC_KEY = config.VAPID_PUBLIC_KEY || "";
+var SEND_PUSH_ENDPOINT = config.SEND_PUSH_ENDPOINT || "";
 
 var session = null; // { code, hash}
 var state = null;
@@ -430,6 +432,7 @@ newCardIds: [],
 crystals: 0,
 character: freshCharacter(),
 history: [],
+pushSubscriptions: [],
 lastCheckInDate: null,
 lastRolloverDate: taipeiToday()
 };
@@ -520,6 +523,18 @@ if (OUTFIT_BY_ID[rc.outfit]) s.character.outfit = rc.outfit;
 if (s.character.ownedOutfits.indexOf(s.character.outfit) === -1) {
 s.character.ownedOutfits.push(s.character.outfit);
 }
+}
+if (Array.isArray(raw.pushSubscriptions)) {
+var seenEndpoints = {};
+s.pushSubscriptions = raw.pushSubscriptions.filter(function (sub) {
+if (!sub || typeof sub.endpoint !== "string" || sub.endpoint.indexOf("https://") !== 0) return false;
+if (!sub.keys || typeof sub.keys.p256dh !== "string" || typeof sub.keys.auth !== "string") return false;
+if (seenEndpoints[sub.endpoint]) return false;
+seenEndpoints[sub.endpoint] = true;
+return true;
+}).map(function (sub) {
+return { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } };
+}).slice(-10);
 }
 if (typeof raw.lastCheckInDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastCheckInDate)) {
 s.lastCheckInDate = raw.lastCheckInDate;
@@ -722,6 +737,7 @@ $("room-name").textContent = code;
 setSyncStatus(SHARED? "已同步": "本機模式");
 renderAll();
 startPolling();
+syncOwnPushSubscription();
 }
 
 function leaveRoom() {
@@ -869,6 +885,7 @@ input.value = "";
 touch();
 renderAll();
 scheduleSave();
+notifyNewTask(title);
 });
 
 /* 勾選未完成任務只是選取（可複選），不立即完成，避免誤觸。 */
@@ -2102,6 +2119,203 @@ document.addEventListener("pointerup", clearCurrent, { passive: true });
 document.addEventListener("pointercancel", clearCurrent, { passive: true });
 document.addEventListener("pointerleave", clearCurrent, { passive: true });
 })();
+
+/* ---------- 推播通知（Web Push） ---------- */
+/* 新增任務時，透過 Supabase Edge Function send-push 通知房間裡的其他裝置。
+   訂閱資訊存在共享 state.pushSubscriptions；每台裝置各自按「開啟推播通知」訂閱。
+   iPhone 必須先把網站「加入主畫面」，從主畫面圖示開啟後才能訂閱（iOS 限制）。 */
+var pushRegistration = null;
+var ownPushEndpoint = null;
+
+function pushSupported() {
+return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+function isStandaloneApp() {
+return Boolean(
+(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+window.navigator.standalone
+);
+}
+function isIOSDevice() {
+return /iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
+(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function setPushStatus(text) {
+var el = $("push-status");
+if (!el) return;
+el.textContent = text || "";
+el.hidden = !text;
+}
+function renderPushButton() {
+var btn = $("btn-push");
+if (!btn) return;
+if (!pushSupported()) {
+btn.textContent = "推播通知：此裝置不支援";
+btn.disabled = true;
+return;
+}
+if (Notification.permission === "denied") {
+btn.textContent = "推播通知：已被封鎖";
+btn.classList.remove("is-on");
+return;
+}
+if (Notification.permission === "granted" && ownPushEndpoint) {
+btn.textContent = "推播通知：已開啟";
+btn.classList.add("is-on");
+return;
+}
+btn.textContent = "開啟推播通知";
+btn.classList.remove("is-on");
+}
+function urlBase64ToUint8Array(base64String) {
+var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+var raw = window.atob(base64);
+var output = new Uint8Array(raw.length);
+for (var i = 0; i < raw.length; i++) output[i] = raw.charCodeAt(i);
+return output;
+}
+/* 把這台裝置的訂閱寫入共享 state（以 endpoint 去重），回傳是否有變更。 */
+function rememberPushSubscription(sub) {
+if (!sub || !state) return false;
+var json = typeof sub.toJSON === "function" ? sub.toJSON() : sub;
+if (!json || typeof json.endpoint !== "string" || !json.keys) return false;
+ownPushEndpoint = json.endpoint;
+var record = {
+endpoint: json.endpoint,
+keys: { p256dh: json.keys.p256dh, auth: json.keys.auth }
+};
+var exists = state.pushSubscriptions.some(function (s) {
+return s.endpoint === record.endpoint;
+});
+if (exists) return false;
+state.pushSubscriptions.push(record);
+if (state.pushSubscriptions.length > 10) {
+state.pushSubscriptions = state.pushSubscriptions.slice(-10);
+}
+return true;
+}
+function ensurePushRegistration() {
+if (!pushSupported()) return Promise.resolve(null);
+if (pushRegistration) return Promise.resolve(pushRegistration);
+return navigator.serviceWorker.register("sw.js").then(function (reg) {
+pushRegistration = reg;
+return reg;
+}).catch(function () { return null; });
+}
+/* 進入房間後：若這台裝置早已訂閱，確保訂閱有寫進目前房間。 */
+function syncOwnPushSubscription() {
+if (!pushSupported() || Notification.permission !== "granted") {
+renderPushButton();
+return;
+}
+ensurePushRegistration().then(function (reg) {
+if (!reg) { renderPushButton(); return; }
+return reg.pushManager.getSubscription().then(function (sub) {
+if (sub && rememberPushSubscription(sub)) {
+touch();
+scheduleSave();
+}
+renderPushButton();
+});
+}).catch(function () { renderPushButton(); });
+}
+function enablePush() {
+if (!pushSupported()) {
+setPushStatus(isIOSDevice()
+? "iPhone 要先把網站加入主畫面，再從主畫面圖示開啟，才能開啟推播通知：點 Safari 下方的分享按鈕，選「加入主畫面」。"
+: "這個瀏覽器不支援推播通知，請換用 Chrome、Edge 或 Safari 再試。");
+return;
+}
+if (isIOSDevice() && !isStandaloneApp()) {
+setPushStatus("iPhone 要先把網站加入主畫面，再從主畫面圖示開啟，才能開啟推播通知：點 Safari 下方的分享按鈕，選「加入主畫面」，然後從主畫面打開這個網站再按一次。");
+return;
+}
+if (!session || !state) {
+setPushStatus("請先進入房間，再開啟推播通知，這樣通知才知道要送到哪個房間。");
+return;
+}
+if (!VAPID_PUBLIC_KEY) {
+setPushStatus("推播尚未設定完成（缺少 VAPID 公鑰），請稍後再試。");
+return;
+}
+setPushStatus("正在開啟推播通知…");
+Notification.requestPermission().then(function (permission) {
+if (permission !== "granted") {
+setPushStatus("通知權限被拒絕了。想開啟的話，請到瀏覽器或手機的網站設定裡允許這個網站傳送通知。");
+renderPushButton();
+return null;
+}
+return ensurePushRegistration().then(function (reg) {
+if (!reg) throw new Error("service worker 註冊失敗");
+return reg.pushManager.getSubscription().then(function (existing) {
+if (existing) return existing;
+return reg.pushManager.subscribe({
+userVisibleOnly: true,
+applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+});
+});
+});
+}).then(function (sub) {
+if (!sub) return;
+if (rememberPushSubscription(sub)) {
+touch();
+scheduleSave();
+}
+setPushStatus("推播通知已開啟！之後對方新增任務時，這台裝置就會收到通知。");
+renderPushButton();
+}).catch(function () {
+setPushStatus("開啟推播通知失敗，請確認網路後再試一次。");
+renderPushButton();
+});
+}
+/* 新增任務成功後通知其他裝置；任何失敗都不影響任務本身。 */
+function notifyNewTask(title) {
+if (!SHARED || !SEND_PUSH_ENDPOINT || !session || !state) return;
+if (!state.pushSubscriptions.length) return;
+var send = function () {
+fetch(SEND_PUSH_ENDPOINT, {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+"apikey": SUPABASE_ANON_KEY,
+"Authorization": "Bearer " + SUPABASE_ANON_KEY
+},
+body: JSON.stringify({
+roomCode: session.code,
+roomHash: session.hash,
+taskTitle: title,
+excludeEndpoint: ownPushEndpoint || ""
+})
+}).then(function (res) {
+return res.ok ? res.json() : null;
+}).then(function (result) {
+/* 清掉已失效的訂閱，避免清單越積越多。 */
+if (result && Array.isArray(result.gone) && result.gone.length && state) {
+var before = state.pushSubscriptions.length;
+state.pushSubscriptions = state.pushSubscriptions.filter(function (s) {
+return result.gone.indexOf(s.endpoint) === -1;
+});
+if (state.pushSubscriptions.length !== before) {
+touch();
+scheduleSave();
+}
+}
+}).catch(function () { /* 通知失敗不影響任務新增 */ });
+};
+if (ownPushEndpoint || !pushSupported()) { send(); return; }
+/* 還不知道自己的 endpoint 時先查一次，避免通知到自己。 */
+ensurePushRegistration().then(function (reg) {
+if (!reg) { send(); return; }
+return reg.pushManager.getSubscription().then(function (sub) {
+if (sub) ownPushEndpoint = sub.endpoint;
+send();
+});
+}).catch(send);
+}
+$("btn-push").addEventListener("click", enablePush);
+if (pushSupported()) ensurePushRegistration();
+renderPushButton();
 
 /* ---------- 啟動 ---------- */
 if (!SHARED) $("local-banner").hidden = false;

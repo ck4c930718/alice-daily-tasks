@@ -5,11 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>仙境旅人的每日任務清單</title>
 <meta name="description" content="愛麗絲夢遊仙境風格的每日任務清單：完成任務抽人物卡，集齊組合解鎖故事。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#33244f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="每日任務">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preload" as="image" href="assets/bg-storybook.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+TC:wght@600;700;900&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261211an">
+<link rel="stylesheet" href="styles.css?v=20261211ao">
 </head>
 <body>
 <!-- 仙境故事小圖示定義（全站共用，金色精緻線條） -->
@@ -111,7 +118,9 @@
     <div class="feedback-controls" aria-label="音效與震動設定">
       <button id="toggle-sound" class="feedback-toggle" type="button" aria-pressed="true">音效：開</button>
       <button id="toggle-vibration" class="feedback-toggle" type="button" aria-pressed="true">震動：開</button>
+      <button id="btn-push" class="feedback-toggle" type="button">開啟推播通知</button>
     </div>
+    <p id="push-status" class="push-status" hidden></p>
   </header>
 
   <div id="local-banner" class="banner" hidden>
@@ -304,7 +313,7 @@
   </div>
 </div>
 
-<script src="config.js?v=20261211an"></script>
-<script src="app.js?v=20261211an"></script>
+<script src="config.js?v=20261211ao"></script>
+<script src="app.js?v=20261211ao"></script>
 </body>
 </html>

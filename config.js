@@ -14,5 +14,9 @@
 window.ALICE_CONFIG = {
   SUPABASE_URL: "https://ehnjroaizoegibmhahfw.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_45zvaqMpIH8mxrFRufqKSw_SYU3VeHC",
-  AI_REPLY_ENDPOINT: "https://ehnjroaizoegibmhahfw.supabase.co/functions/v1/character-reply"
+  AI_REPLY_ENDPOINT: "https://ehnjroaizoegibmhahfw.supabase.co/functions/v1/character-reply",
+  // 推播通知（Web Push）：VAPID 公鑰本來就是公開用的，可以放在這裡；
+  // VAPID 私鑰只能放在 Supabase Edge Function 的 Secrets，絕對不要填在這裡。
+  VAPID_PUBLIC_KEY: "BPJGSDnMQvkbHT8z__lVZdP-DKKjFv1puiVUra9QhqqCTDfbc3o04_Piae_8KThNiQ03CYsV2faUYxkO5RelgJw",
+  SEND_PUSH_ENDPOINT: "https://ehnjroaizoegibmhahfw.supabase.co/functions/v1/send-push"
 };
