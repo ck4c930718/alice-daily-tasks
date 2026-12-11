@@ -2269,7 +2269,11 @@ headers: {
 body: JSON.stringify({
 roomCode: session.code,
 roomHash: session.hash,
-taskTitle: title,
+/* Edge Function 內文固定為「有新任務了：「{taskTitle}」」，
+   前端先組好活潑文字，讓對方收到叮咚委託通知。 */
+taskTitle: "🔔叮咚～" + ((state.character && typeof state.character.name === "string" && state.character.name.trim())
+? state.character.name.trim().slice(0, 20)
+: DEFAULT_CHARACTER_NAME) + "有新委託囉：" + title,
 senderName: (state.character && typeof state.character.name === "string" && state.character.name.trim())
 ? state.character.name.trim().slice(0, 20)
 : DEFAULT_CHARACTER_NAME,
