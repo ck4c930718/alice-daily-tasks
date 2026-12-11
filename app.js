@@ -4,9 +4,9 @@
 /* ---------- 卡牌資料 ---------- */
 var RARITY_LABEL = { common: "普通", rare: "稀有", legendary: "傳說"};
 var RARITY_WEIGHTS = [
-{ rarity: "common", weight: 75},
+{ rarity: "common", weight: 72},
 { rarity: "rare", weight: 23},
-{ rarity: "legendary", weight: 2}
+{ rarity: "legendary", weight: 5}
 ];
 
 var TASK_DIFFICULTY = {
