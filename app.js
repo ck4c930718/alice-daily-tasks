@@ -1162,7 +1162,7 @@ var isLegendary = pending.card.rarity === "legendary";
 $("draw-result").textContent =
 "抽到了" + pending.card.name + "（來自《" + (pending.card.story || "愛麗絲夢遊仙境") + "》）" +
 (pending.isNew ? "，新卡入圖鑑！" : "，目前共收集 " + state.collection[pending.card.id] + " 張。") +
-(isLegendary ? "傳說降臨！即將放大展示，關閉後回到抽卡。" :
+(isLegendary ? "" :
 (credits() > 0 ? "點卡放大觀看，關閉後點卡抽下一張。" : "點卡放大觀看。"));
 if (isLegendary) {
 /* 翻開後先浮誇震動＋光芒爆發，再直接卡面放大展示
@@ -1354,7 +1354,6 @@ cell.classList.add("is-legendary-ten");
 cell.classList.add("is-legendary-shake");
 setTimeout(function () { cell.classList.remove("is-legendary-shake"); }, 1200);
 legendaryBurst(cell, reduceMotion);
-$("ten-hint").textContent = "傳說降臨！" + card.name + "即將放大展示…";
 /* 震動光芒後直接卡面放大展示（影片播一次淡回靜圖）；
    暫停依序翻開，關閉放大後繼續翻剩下的卡 */
 current.timer = setTimeout(function () {
