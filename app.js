@@ -725,9 +725,11 @@ var art = locked
 ? '<div class="card-symbol" aria-hidden="true">？</div>'
 : '<div class="card-symbol" aria-hidden="true">' + storyIcon(card) + "</div>" +
 '<img class="card-img" src="assets/cards/' + card.id + '.webp" alt="' + card.name + '立繪" loading="lazy" onerror="this.remove()">';
-return '<div class="game-card rarity-' + card.rarity + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
+var live2d = (!locked && card.rarity === "legendary");
+return '<div class="game-card rarity-' + card.rarity + (live2d ? " is-live2d" : "") + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
 '<div class="card-ornament" aria-hidden="true">' + storyIcon(card) + "</div>" +
 '<div class="card-art">' + art + "</div>" +
+(live2d ? '<div class="live2d-dust" aria-hidden="true"></div><div class="live2d-glint" aria-hidden="true"></div>' : "") +
 '<div class="card-caption">' +
 '<div class="card-name">' + card.name + "</div>" +
 '<div class="card-name-en" lang="en">' + card.en + "</div>" +
@@ -1509,6 +1511,69 @@ idx = (idx + 1 + Math.floor(Math.random() * (FOOTER_QUOTES.length - 1))) % FOOTE
 }
 el.textContent = FOOTER_QUOTES[idx];
 try { sessionStorage.setItem("alice-last-quote", String(idx)); } catch (e) { /* 忽略 */ }
+})();
+
+
+/* ---------- 傳說卡擬 Live2D 視差 ----------
+   手指/滑鼠在傳說卡上移動時，卡牌 3D 傾斜，立繪與邊框/文字以不同
+   幅度位移形成層次；不攔截 click/pointer 事件，放大與翻卡手勢不受影響。
+   rAF 節流、只更新目前一張卡，確保手機流暢。 */
+(function setupLive2dParallax() {
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+if (reduce && reduce.matches) return;
+var current = null;
+var rafId = 0;
+var pending = null;
+function reset(card) {
+if (!card) return;
+card.classList.remove("is-tilting");
+card.style.removeProperty("--tilt-x");
+card.style.removeProperty("--tilt-y");
+card.style.removeProperty("--art-x");
+card.style.removeProperty("--art-y");
+card.style.removeProperty("--frame-x");
+card.style.removeProperty("--frame-y");
+card.style.removeProperty("--glint-x");
+card.style.removeProperty("--glint-y");
+}
+function apply() {
+rafId = 0;
+if (!pending) return;
+var card = pending.card, nx = pending.nx, ny = pending.ny;
+pending = null;
+card.classList.add("is-tilting");
+card.style.setProperty("--tilt-x", (ny * -7).toFixed(2) + "deg");
+card.style.setProperty("--tilt-y", (nx * 9).toFixed(2) + "deg");
+card.style.setProperty("--art-x", (nx * -10).toFixed(1) + "px");
+card.style.setProperty("--art-y", (ny * -8).toFixed(1) + "px");
+card.style.setProperty("--frame-x", (nx * 4).toFixed(1) + "px");
+card.style.setProperty("--frame-y", (ny * 3).toFixed(1) + "px");
+card.style.setProperty("--glint-x", ((nx + 1) * 50).toFixed(1) + "%");
+card.style.setProperty("--glint-y", ((ny + 1) * 50).toFixed(1) + "%");
+}
+document.addEventListener("pointermove", function (e) {
+var t = e.target;
+var card = t && t.closest ? t.closest(".game-card.is-live2d") : null;
+if (!card) {
+if (current) { reset(current); current = null; }
+return;
+}
+/* 抽卡未翻開時正面不可見，不做傾斜，避免干擾翻卡拖曳 */
+var drawStage = card.closest ? card.closest("#draw-card") : null;
+if (drawStage && !drawStage.classList.contains("is-flipped")) return;
+if (current && current !== card) reset(current);
+current = card;
+var rect = card.getBoundingClientRect();
+if (!rect.width || !rect.height) return;
+var nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+var ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+pending = { card: card, nx: nx, ny: ny };
+if (!rafId) rafId = window.requestAnimationFrame(apply);
+}, { passive: true });
+function clearCurrent() { if (current) { reset(current); current = null; } }
+document.addEventListener("pointerup", clearCurrent, { passive: true });
+document.addEventListener("pointercancel", clearCurrent, { passive: true });
+document.addEventListener("pointerleave", clearCurrent, { passive: true });
 })();
 
 /* ---------- 啟動 ---------- */

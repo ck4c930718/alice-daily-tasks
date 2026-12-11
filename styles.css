@@ -1716,3 +1716,98 @@ body.lightbox-open { overflow: hidden; }
 .album-story-section { margin: 0 0 26px; }
 .album-story-title { margin: 0 0 6px; font-size: 1.15rem; font-weight: 900; letter-spacing: 0.08em; color: var(--plum-deep, #3a2b57); }
 .album-story-divider { border: 0; border-top: 2px solid rgba(185,138,47,0.75); box-shadow: 0 3px 0 -1px rgba(185,138,47,0.35); margin: 0 0 14px; }
+
+/* ===== 傳說卡擬 Live2D 動態（最終版，檔尾確保不被覆蓋）=====
+   無分層原圖，以現有立繪做：呼吸縮放＋上下漂移、手指/滑鼠 3D 傾斜視差
+   （立繪與邊框/文字不同層次位移）、流光掃過（沿用 ::after sheen）、
+   漂浮光塵粒子、指尖光暈。圖鑑/抽卡翻開/放大共用 cardHTML 全套用。
+   只用 transform/opacity，手機流暢；不攔截點擊與翻卡手勢。 */
+.game-card.is-live2d {
+  --tilt-x: 0deg; --tilt-y: 0deg;
+  --art-x: 0px; --art-y: 0px;
+  --frame-x: 0px; --frame-y: 0px;
+  --glint-x: 50%; --glint-y: 50%;
+  transform: perspective(720px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 0.35s ease-out;
+  will-change: transform;
+}
+.game-card.is-live2d.is-tilting { transition: transform 0.12s ease-out; }
+/* 立繪呼吸：緩慢縮放＋上下漂移，像活著呼吸 */
+.game-card.is-live2d .card-art {
+  animation: live2d-breathe 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes live2d-breathe {
+  0%, 100% { transform: scale(1.045) translateY(0); }
+  50% { transform: scale(1.085) translateY(-1.6%); }
+}
+/* 立繪視差層（與邊框反向、幅度較大） */
+.game-card.is-live2d .card-img {
+  transform: translate(var(--art-x), var(--art-y)) scale(1.06);
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+/* 邊框/紋章視差層（幅度較小） */
+.game-card.is-live2d::before {
+  transform: translate(var(--frame-x), var(--frame-y));
+  transition: transform 0.25s ease-out;
+}
+.game-card.is-live2d .card-caption {
+  transform: translate(calc(var(--frame-x) * 0.7), calc(var(--frame-y) * 0.7));
+  transition: transform 0.25s ease-out;
+}
+/* 漂浮光塵粒子：兩層金色光點緩慢上飄閃爍 */
+.live2d-dust {
+  position: absolute;
+  inset: -12% 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, rgba(255, 233, 168, 0.95) 0 1.6px, transparent 2.6px),
+    radial-gradient(circle, rgba(255, 215, 110, 0.85) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle, rgba(255, 246, 207, 0.9) 0 2px, transparent 3.2px);
+  background-size: 74px 96px, 52px 70px, 110px 140px;
+  background-position: 12px 30px, 34px 8px, 58px 64px;
+  opacity: 0.55;
+  animation: live2d-dust-rise 7s linear infinite;
+  will-change: transform, opacity;
+}
+.live2d-dust::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, rgba(255, 240, 190, 0.9) 0 1.4px, transparent 2.4px),
+    radial-gradient(circle, rgba(255, 205, 92, 0.8) 0 1px, transparent 2px);
+  background-size: 64px 88px, 44px 60px;
+  background-position: 44px 52px, 8px 22px;
+  animation: live2d-dust-rise 10s linear infinite reverse, live2d-dust-twinkle 2.8s ease-in-out infinite;
+}
+@keyframes live2d-dust-rise {
+  from { transform: translateY(4%); }
+  to { transform: translateY(-9%); }
+}
+@keyframes live2d-dust-twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.95; }
+}
+/* 指尖/滑鼠位置光暈，傾斜時浮現 */
+.live2d-glint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--glint-x) var(--glint-y), rgba(255, 240, 190, 0.5), rgba(255, 215, 110, 0.18) 34%, transparent 62%);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+.game-card.is-live2d.is-tilting .live2d-glint { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .game-card.is-live2d,
+  .game-card.is-live2d .card-art,
+  .game-card.is-live2d .card-img,
+  .game-card.is-live2d::before,
+  .game-card.is-live2d .card-caption { animation: none; transition: none; transform: none; }
+  .live2d-dust, .live2d-dust::after { animation: none; }
+  .live2d-glint { display: none; }
+}
