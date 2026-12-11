@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+TC:wght@600;700;900&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261211aj">
+<link rel="stylesheet" href="styles.css?v=20261211al">
 </head>
 <body>
 <!-- 仙境故事小圖示定義（全站共用，金色精緻線條） -->
@@ -163,6 +163,13 @@
         <h2>今日任務</h2>
         <p id="task-progress" class="muted"></p>
       </div>
+      <div class="check-in-box">
+        <div class="check-in-text">
+          <strong>每日簽到</strong>
+          <span id="check-in-status" class="muted small">今天簽到可獲得 1 抽</span>
+        </div>
+        <button id="btn-check-in" class="btn btn-primary" type="button">簽到領 1 抽</button>
+      </div>
       <form id="task-form" class="task-form">
         <input id="task-input" type="text" maxlength="120" placeholder="寫下今天想完成的一件事…" autocomplete="off">
         <select id="task-difficulty" class="task-difficulty-select" aria-label="任務難度">
@@ -186,6 +193,7 @@
         <h2>抽卡舞台</h2>
         <p class="muted">可抽次數：<strong id="draw-credits">0</strong></p>
       </div>
+      <p id="draw-pity" class="draw-pity muted small">保底：再 40 抽必出傳說</p>
       <div class="draw-stage">
         <div id="draw-float" class="draw-float is-waiting">
         <div id="draw-card" class="draw-card" aria-live="polite" tabindex="-1">
@@ -296,7 +304,7 @@
   </div>
 </div>
 
-<script src="config.js?v=20261211aj"></script>
-<script src="app.js?v=20261211aj"></script>
+<script src="config.js?v=20261211al"></script>
+<script src="app.js?v=20261211al"></script>
 </body>
 </html>

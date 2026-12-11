@@ -317,6 +317,14 @@ h2::after {
   flex-wrap: wrap;
 }
 .section-head p { margin: 0; }
+.draw-pity {
+  display: block; width: fit-content; max-width: 100%;
+  margin: 8px auto 2px; padding: 4px 16px;
+  border: 1px solid #c9a227; border-radius: 999px;
+  background: linear-gradient(180deg, #fff6d8, #f3df9e);
+  color: #7a5a10; font-weight: 900; font-size: 1.02em;
+  text-align: center; box-shadow: 0 2px 8px rgba(169, 123, 31, .25);
+}
 
 /* 任務 */
 .task-form { display: flex; gap: 10px; margin: 14px 0 6px; }
@@ -2175,5 +2183,25 @@ body.lightbox-open { overflow: hidden; }
 .feedback-toggle.is-off {
   background: rgba(51, 36, 79, 0.72);
   color: rgba(255, 248, 220, 0.78);
+  box-shadow: none;
+}
+
+/* ---------- 每日簽到 ---------- */
+.check-in-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0 4px;
+  padding: 12px 16px;
+  border: 1px solid rgba(190, 150, 70, 0.65);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 248, 220, 0.72), rgba(240, 220, 170, 0.45));
+}
+.check-in-text { display: flex; flex-direction: column; gap: 2px; }
+#btn-check-in.is-checked-in {
+  background: rgba(51, 36, 79, 0.72);
+  color: rgba(255, 248, 220, 0.85);
   box-shadow: none;
 }

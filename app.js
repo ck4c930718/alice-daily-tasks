@@ -8,6 +8,8 @@ var RARITY_WEIGHTS = [
 { rarity: "rare", weight: 23},
 { rarity: "legendary", weight: 5}
 ];
+/* 傳說保底：連續 39 抽未出傳說時，第 40 抽必出傳說 */
+var LEGENDARY_PITY_LIMIT = 40;
 
 var TASK_DIFFICULTY = {
 common: { label: "普通", credits: 1 },
@@ -422,10 +424,12 @@ updatedAt: Date.now(),
 tasks: [],
 totalCompletedEver: 0,
 drawsUsed: 0,
+legendaryPity: 0,
 collection: {},
 crystals: 0,
 character: freshCharacter(),
 history: [],
+lastCheckInDate: null,
 lastRolloverDate: taipeiToday()
 };
 }
@@ -456,6 +460,9 @@ creditGranted: granted
 }
 if (typeof raw.totalCompletedEver === "number") s.totalCompletedEver = Math.max(0, Math.floor(raw.totalCompletedEver));
 if (typeof raw.drawsUsed === "number") s.drawsUsed = Math.max(0, Math.floor(raw.drawsUsed));
+if (typeof raw.legendaryPity === "number" && isFinite(raw.legendaryPity)) {
+s.legendaryPity = Math.min(LEGENDARY_PITY_LIMIT - 1, Math.max(0, Math.floor(raw.legendaryPity)));
+}
 if (raw.collection && typeof raw.collection === "object") {
 Object.keys(raw.collection).forEach(function (id) {
 var n = Math.floor(Number(raw.collection[id]) || 0);
@@ -504,6 +511,9 @@ if (OUTFIT_BY_ID[rc.outfit]) s.character.outfit = rc.outfit;
 if (s.character.ownedOutfits.indexOf(s.character.outfit) === -1) {
 s.character.ownedOutfits.push(s.character.outfit);
 }
+}
+if (typeof raw.lastCheckInDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastCheckInDate)) {
+s.lastCheckInDate = raw.lastCheckInDate;
 }
 if (typeof raw.lastRolloverDate === "string") s.lastRolloverDate = raw.lastRolloverDate;
 return s;
@@ -791,6 +801,33 @@ $("tab-" + name).hidden = name!== tab.dataset.tab;
 });
 });
 
+/* ---------- 每日簽到 ---------- */
+function hasCheckedInToday() {
+return Boolean(state && state.lastCheckInDate === taipeiToday());
+}
+function renderCheckIn() {
+var btn = $("btn-check-in");
+var status = $("check-in-status");
+if (!btn || !status || !state) return;
+var done = hasCheckedInToday();
+btn.disabled = done;
+btn.textContent = done ? "今日已簽到" : "簽到領 1 抽";
+btn.classList.toggle("is-checked-in", done);
+status.textContent = done
+? "今天已簽到，1 抽已入帳，明天再來。"
+: "今天簽到可獲得 1 抽";
+}
+function dailyCheckIn() {
+if (!state || hasCheckedInToday()) { renderCheckIn(); return; }
+state.lastCheckInDate = taipeiToday();
+state.totalCompletedEver += 1;
+playSound("task");
+touch();
+renderAll();
+scheduleSave();
+}
+$("btn-check-in").addEventListener("click", dailyCheckIn);
+
 /* ---------- 任務 ---------- */
 $("task-form").addEventListener("submit", function (e) {
 e.preventDefault();
@@ -883,6 +920,7 @@ scheduleSave();
 }
 
 function renderTasks() {
+renderCheckIn();
 pruneSelectedTasks();
 var list = $("task-list");
 list.innerHTML = "";
@@ -938,15 +976,30 @@ confirmBtn.textContent = selectedCount
 
 /* ---------- 抽卡 ---------- */
 function pickCard() {
+var rarity;
+if (state && state.legendaryPity >= LEGENDARY_PITY_LIMIT - 1) {
+/* 保底觸發：第 40 抽必出傳說（傳說池均分） */
+rarity = "legendary";
+} else {
 var total = RARITY_WEIGHTS.reduce(function (sum, r) { return sum + r.weight;}, 0);
 var roll = Math.random() * total;
-var rarity = "common";
+rarity = "common";
 for (var i = 0; i < RARITY_WEIGHTS.length; i++) {
 if (roll < RARITY_WEIGHTS[i].weight) { rarity = RARITY_WEIGHTS[i].rarity; break;}
 roll -= RARITY_WEIGHTS[i].weight;
 }
+}
 var pool = CARDS.filter(function (c) { return c.rarity === rarity;});
-return pool[Math.floor(Math.random() * pool.length)];
+var card = pool[Math.floor(Math.random() * pool.length)];
+/* 保底計數：出傳說歸零，未出傳說逐抽累計（單抽與十連逐張適用） */
+if (state) {
+state.legendaryPity = card.rarity === "legendary" ? 0 : (state.legendaryPity || 0) + 1;
+}
+return card;
+}
+function pityRemaining() {
+var count = state && typeof state.legendaryPity === "number" ? state.legendaryPity : 0;
+return Math.max(1, LEGENDARY_PITY_LIMIT - count);
 }
 
 /* 卡牌裝飾改用仙境故事小圖示（定義在 index.html）。 */
@@ -1004,6 +1057,13 @@ return '<div class="game-card rarity-' + card.rarity + (card.id === "queen-of-he
 function renderDraw() {
 $("draw-credits").textContent = credits();
 $("tab-credits").textContent = credits();
+var pityEl = $("draw-pity");
+if (pityEl) {
+var remaining = pityRemaining();
+pityEl.textContent = remaining <= 1
+? "保底：下一抽必出傳說！"
+: "保底：再 " + remaining + " 抽必出傳說";
+}
 var tenBtn = $("btn-ten-draw");
 if (tenBtn) tenBtn.disabled = Boolean(drawing || pendingFlip || (tenDraw && tenDraw.flipping));
 // 無抽卡按鈕：閒置卡背提示依剩餘次數更新（等待翻開時不覆蓋提示）
