@@ -2270,6 +2270,9 @@ body: JSON.stringify({
 roomCode: session.code,
 roomHash: session.hash,
 taskTitle: title,
+senderName: (state.character && typeof state.character.name === "string" && state.character.name.trim())
+? state.character.name.trim().slice(0, 20)
+: DEFAULT_CHARACTER_NAME,
 excludeEndpoint: ownPushEndpoint || ""
 })
 }).then(function (res) {
