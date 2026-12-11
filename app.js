@@ -720,23 +720,29 @@ return '<svg width="18" height="18" class="story-icon" aria-hidden="true"><use h
 }
 
 
+/* 放大檢視立繪動態影片對照表：之後紅心皇后等傳說卡加入時在此新增一筆即可 */
+var CARD_LIVE_VIDEOS = {
+"alice": "assets/cards/alice-live.mp4",
+"mad-hatter": "assets/cards/mad-hatter-live.mp4"
+};
 function cardHTML(card, locked, context) {
-var aliceZoom = (!locked && card.id === "alice" && context === "lightbox");
+var liveVideo = (!locked && context === "lightbox") ? CARD_LIVE_VIDEOS[card.id] : null;
+var zoomLive = Boolean(liveVideo);
 var reduceMotion = window.matchMedia &&
 window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* 愛麗絲放大：原本立繪靜圖墊底，動態影片疊上只播一次，
+/* 放大檢視：原本立繪靜圖墊底，動態影片疊上只播一次，
    播完淡出 crossfade 回靜圖；reduced-motion 直接靜圖不播影片 */
-var artMedia = aliceZoom
-? '<img class="card-img card-still" src="assets/cards/alice.webp" alt="愛麗絲立繪" onerror="this.remove()">' +
+var artMedia = zoomLive
+? '<img class="card-img card-still" src="assets/cards/' + card.id + '.webp" alt="' + card.name + '立繪" onerror="this.remove()">' +
 (reduceMotion ? "" :
-'<video class="card-img card-video" src="assets/cards/alice-live.mp4" poster="assets/cards/alice.webp"' +
-' autoplay muted playsinline preload="auto" aria-label="愛麗絲立繪動態"></video>')
+'<video class="card-img card-video" src="' + liveVideo + '" poster="assets/cards/' + card.id + '.webp"' +
+' autoplay muted playsinline preload="auto" aria-label="' + card.name + '立繪動態"></video>')
 : '<img class="card-img" src="assets/cards/' + card.id + '.webp" alt="' + card.name + '立繪" loading="lazy" onerror="this.remove()">';
 var art = locked
 ? '<div class="card-symbol" aria-hidden="true">？</div>'
 : '<div class="card-symbol" aria-hidden="true">' + storyIcon(card) + "</div>" + artMedia;
 var live2d = (!locked && card.rarity === "legendary");
-return '<div class="game-card rarity-' + card.rarity + (live2d ? " is-live2d" : "") + (aliceZoom ? " alice-zoom-live" : "") + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
+return '<div class="game-card rarity-' + card.rarity + (live2d ? " is-live2d" : "") + (zoomLive ? " zoom-live" : "") + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
 '<div class="card-ornament" aria-hidden="true">' + storyIcon(card) + "</div>" +
 '<div class="card-art">' + art + "</div>" +
 (live2d ? '<div class="live2d-dust" aria-hidden="true"></div><div class="live2d-glint" aria-hidden="true"></div>' : "") +
@@ -1191,19 +1197,19 @@ lightboxFromDraw = !!fromDraw;
 var box = $("card-lightbox");
 if (!box || !card) return;
 $("lightbox-card").innerHTML = cardHTML(card, false, "lightbox");
-/* 愛麗絲影片只播一次：結束（或載入失敗/無法自動播放）後淡化回原本立繪靜圖。
+/* 立繪動態影片只播一次：結束（或載入失敗/無法自動播放）後淡化回原本立繪靜圖。
    每次重新打開放大檢視都重建 DOM，影片從頭再播一次。 */
-var aliceVideo = $("lightbox-card").querySelector(".card-video");
-if (aliceVideo) {
+var liveVideoEl = $("lightbox-card").querySelector(".card-video");
+if (liveVideoEl) {
 var fadeToStill = function () {
-var gc = aliceVideo.closest ? aliceVideo.closest(".game-card") : null;
-if (gc) gc.classList.add("alice-zoom-done");
-setTimeout(function () { aliceVideo.remove(); }, 1150);
+var gc = liveVideoEl.closest ? liveVideoEl.closest(".game-card") : null;
+if (gc) gc.classList.add("zoom-done");
+setTimeout(function () { liveVideoEl.remove(); }, 1150);
 };
-aliceVideo.addEventListener("ended", fadeToStill);
-aliceVideo.addEventListener("error", fadeToStill);
-if (aliceVideo.play) {
-var playPromise = aliceVideo.play();
+liveVideoEl.addEventListener("ended", fadeToStill);
+liveVideoEl.addEventListener("error", fadeToStill);
+if (liveVideoEl.play) {
+var playPromise = liveVideoEl.play();
 if (playPromise && playPromise.catch) playPromise.catch(fadeToStill);
 }
 }
