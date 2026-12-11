@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+TC:wght@600;700;900&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261211ae">
+<link rel="stylesheet" href="styles.css?v=20261211af">
 </head>
 <body>
 <!-- 仙境故事小圖示定義（全站共用，金色精緻線條） -->
@@ -161,6 +161,11 @@
       </div>
       <form id="task-form" class="task-form">
         <input id="task-input" type="text" maxlength="120" placeholder="寫下今天想完成的一件事…" autocomplete="off">
+        <select id="task-difficulty" class="task-difficulty-select" aria-label="任務難度">
+          <option value="common" selected>普通・1抽</option>
+          <option value="rare">稀有・3抽</option>
+          <option value="legendary">傳說・5抽</option>
+        </select>
         <button class="btn btn-primary" type="submit">加入</button>
       </form>
       <ul id="task-list" class="task-list"></ul>
@@ -168,7 +173,7 @@
       <div class="task-confirm-row">
         <button id="btn-complete-selected" class="btn btn-primary btn-complete-selected" type="button" disabled>以上任務已完成</button>
       </div>
-      <p class="muted small">每完成一項任務可獲得 1 次抽卡機會。</p>
+      <p class="muted small">完成任務依難度獲得抽卡機會：普通 1 抽、稀有 3 抽、傳說 5 抽。</p>
     </section>
 
     <!-- 抽卡 -->
@@ -287,7 +292,7 @@
   </div>
 </div>
 
-<script src="config.js?v=20261211ae"></script>
-<script src="app.js?v=20261211ae"></script>
+<script src="config.js?v=20261211af"></script>
+<script src="app.js?v=20261211af"></script>
 </body>
 </html>

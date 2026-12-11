@@ -5,9 +5,21 @@
 var RARITY_LABEL = { common: "普通", rare: "稀有", legendary: "傳說"};
 var RARITY_WEIGHTS = [
 { rarity: "common", weight: 75},
-{ rarity: "rare", weight: 24.2},
-{ rarity: "legendary", weight: 0.8}
+{ rarity: "rare", weight: 23},
+{ rarity: "legendary", weight: 2}
 ];
+
+var TASK_DIFFICULTY = {
+common: { label: "普通", credits: 1 },
+rare: { label: "稀有", credits: 3 },
+legendary: { label: "傳說", credits: 5 }
+};
+function taskDifficulty(task) {
+return TASK_DIFFICULTY[task && task.difficulty] ? task.difficulty : "common";
+}
+function taskDifficultyCredits(task) {
+return TASK_DIFFICULTY[taskDifficulty(task)].credits;
+}
 
 var CARDS = [
 { id: "alice", name: "愛麗絲", en: "Alice", story: "愛麗絲夢遊仙境", rarity: "legendary", symbol: "✦", a: "#7fb3d5", b: "#3a5a8c", line: "好奇心是最好的鑰匙，推開每一扇小門。", quote: "從昨天開始，我已經變了好幾次。"},
@@ -212,13 +224,19 @@ if (Array.isArray(raw.tasks)) {
 s.tasks = raw.tasks.filter(function (t) {
 return t && typeof t.id === "string" && typeof t.title === "string";
 }).map(function (t) {
+var difficulty = TASK_DIFFICULTY[t.difficulty] ? t.difficulty : "common";
+// creditGranted 記錄已給予的抽數（舊資料為布林，true 視為該難度抽數，舊任務預設普通 1 抽）
+var granted = typeof t.creditGranted === "number" && isFinite(t.creditGranted)
+? Math.max(0, Math.floor(t.creditGranted))
+: (t.creditGranted ? TASK_DIFFICULTY[difficulty].credits : 0);
 return {
 id: t.id,
 title: t.title,
+difficulty: difficulty,
 createdDate: typeof t.createdDate === "string"? t.createdDate: taipeiToday(),
 completed: Boolean(t.completed),
 completedDate: typeof t.completedDate === "string"? t.completedDate: null,
-creditGranted: Boolean(t.creditGranted)
+creditGranted: granted
 };
 });
 }
@@ -565,13 +583,17 @@ e.preventDefault();
 var input = $("task-input");
 var title = input.value.trim();
 if (!title ||!state) return;
+var difficultySelect = $("task-difficulty");
+var difficulty = difficultySelect && TASK_DIFFICULTY[difficultySelect.value]
+? difficultySelect.value : "common";
 state.tasks.push({
 id: "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
 title: title,
+difficulty: difficulty,
 createdDate: taipeiToday(),
 completed: false,
 completedDate: null,
-creditGranted: false
+creditGranted: 0
 });
 input.value = "";
 touch();
@@ -612,8 +634,9 @@ state.history.push({ id: task.id, title: task.title, date: today, completedAt: n
 if (state.history.length > 1000) state.history = state.history.slice(-1000);
 }
 if (!task.creditGranted) {
-task.creditGranted = true;
-state.totalCompletedEver += 1;
+var grant = taskDifficultyCredits(task);
+task.creditGranted = grant;
+state.totalCompletedEver += grant;
 }
 });
 selectedTaskIds = {};
@@ -669,6 +692,11 @@ var title = document.createElement("span");
 title.className = "task-title";
 title.textContent = task.title;
 
+var difficulty = taskDifficulty(task);
+var badge = document.createElement("span");
+badge.className = "task-difficulty difficulty-" + difficulty;
+badge.textContent = TASK_DIFFICULTY[difficulty].label + "・" + TASK_DIFFICULTY[difficulty].credits + "抽";
+
 var del = document.createElement("button");
 del.type = "button";
 del.className = "task-delete";
@@ -677,6 +705,7 @@ del.addEventListener("click", function () { deleteTask(task.id);});
 
 li.appendChild(check);
 li.appendChild(title);
+li.appendChild(badge);
 li.appendChild(del);
 list.appendChild(li);
 });
@@ -983,8 +1012,16 @@ $("ten-result").textContent = "傳說 " + counts.legendary + " 張、稀有 " + 
 renderDraw();
 return;
 }
-cells[idx].classList.add("is-flipped");
-if (tenDraw.results[idx].card.rarity === "legendary") cells[idx].classList.add("is-legendary-ten");
+var cell = cells[idx];
+cell.classList.add("is-flipped");
+if (tenDraw.results[idx].card.rarity === "legendary") {
+cell.classList.add("is-legendary-ten");
+if (!reduceMotion) {
+cell.classList.add("is-legendary-shake");
+setTimeout(function () { cell.classList.remove("is-legendary-shake"); }, 750);
+if (navigator.vibrate) { try { navigator.vibrate([70, 40, 140]); } catch (e) {} }
+}
+}
 idx++;
 }
 if (reduceMotion) {
