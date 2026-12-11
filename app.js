@@ -426,6 +426,7 @@ totalCompletedEver: 0,
 drawsUsed: 0,
 legendaryPity: 0,
 collection: {},
+newCardIds: [],
 crystals: 0,
 character: freshCharacter(),
 history: [],
@@ -492,6 +493,14 @@ seenHistory[h.id] = true;
 }
 return true;
 }).slice(-1000);
+}
+if (Array.isArray(raw.newCardIds)) {
+var seenNew = {};
+s.newCardIds = raw.newCardIds.filter(function (id) {
+if (!CARD_BY_ID[id] || !s.collection[id] || seenNew[id]) return false;
+seenNew[id] = true;
+return true;
+});
 }
 if (typeof raw.crystals === "number" && isFinite(raw.crystals)) {
 s.crystals = Math.max(0, Math.floor(raw.crystals));
@@ -798,6 +807,16 @@ tab.classList.add("is-active");
 ["tasks", "draw", "album", "character", "stories", "memories"].forEach(function (name) {
 $("tab-" + name).hidden = name!== tab.dataset.tab;
 });
+/* 圖鑑中的 New 標記在查看後清除（延遲清除，讓本次查看看得到；下次重繪後消失） */
+if (tab.dataset.tab === "album" && state && state.newCardIds && state.newCardIds.length) {
+var viewedNewIds = state.newCardIds.slice();
+setTimeout(function () {
+if (!state || !state.newCardIds) return;
+var before = state.newCardIds.length;
+state.newCardIds = state.newCardIds.filter(function (id) { return viewedNewIds.indexOf(id) === -1; });
+if (state.newCardIds.length !== before) { touch(); scheduleSave(); }
+}, 2500);
+}
 });
 });
 
@@ -1024,7 +1043,11 @@ var CARD_LIVE_VIDEOS = {
 "mad-hatter": "assets/cards/mad-hatter-live.mp4",
 "queen-of-hearts": "assets/cards/queen-of-hearts-live.mp4"
 };
-function cardHTML(card, locked, context) {
+function markNewCard(id) {
+if (!state.newCardIds) state.newCardIds = [];
+if (state.newCardIds.indexOf(id) === -1) state.newCardIds.push(id);
+}
+function cardHTML(card, locked, context, isNew) {
 var liveVideo = (!locked && context === "lightbox") ? CARD_LIVE_VIDEOS[card.id] : null;
 var zoomLive = Boolean(liveVideo);
 var reduceMotion = window.matchMedia &&
@@ -1043,6 +1066,7 @@ var art = locked
 var live2d = (!locked && card.rarity === "legendary");
 return '<div class="game-card rarity-' + card.rarity + (card.id === "queen-of-hearts" ? " card-queen-of-hearts" : "") + (live2d ? " is-live2d" : "") + (zoomLive ? " zoom-live" : "") + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
 '<div class="card-ornament" aria-hidden="true">' + storyIcon(card) + "</div>" +
+(!locked && isNew ? '<div class="card-new-badge" lang="en" aria-label="新卡">New</div>' : "") +
 '<div class="card-art">' + art + "</div>" +
 (live2d ? '<div class="live2d-dust" aria-hidden="true"></div><div class="live2d-glint" aria-hidden="true"></div>' : "") +
 '<div class="card-caption">' +
@@ -1224,13 +1248,14 @@ state.drawsUsed += 1;
 var card = pickCard();
 var isNew =!state.collection[card.id];
 state.collection[card.id] = (state.collection[card.id] || 0) + 1;
+if (isNew) markNewCard(card.id);
 touch();
 renderAll();
 scheduleSave();
 
 var stage = $("draw-card");
 var front = $("draw-front");
-front.innerHTML = cardHTML(card, false);
+front.innerHTML = cardHTML(card, false, null, isNew);
 $("draw-result").textContent = "";
 stage.classList.remove("is-legendary-draw");
 stage.classList.remove("is-flipping");
@@ -1270,6 +1295,7 @@ for (var i = 0; i < 10; i++) {
 var card = pickCard();
 var isNew = !state.collection[card.id];
 state.collection[card.id] = (state.collection[card.id] || 0) + 1;
+if (isNew) markNewCard(card.id);
 results.push({ card: card, isNew: isNew });
 }
 touch();
@@ -1279,7 +1305,7 @@ grid.innerHTML = results.map(function (r) {
 return '<div class="ten-cell" data-card-id="' + r.card.id + '">' +
 '<div class="ten-inner">' +
 '<div class="ten-face ten-back" aria-hidden="true"><svg width="20" height="20" class="story-icon" aria-hidden="true"><use href="#icon-key"></use></svg></div>' +
-'<div class="ten-face ten-front">' + cardHTML(r.card, false) + "</div>" +
+'<div class="ten-face ten-front">' + cardHTML(r.card, false, null, r.isNew) + "</div>" +
 "</div></div>";
 }).join("");
 $("ten-hint").textContent = "點一下，依序翻開十張卡";
@@ -1412,7 +1438,7 @@ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCardLightbox(c
 });
 })(card);
 }
-cell.innerHTML = cardHTML(card, count === 0) +
+cell.innerHTML = cardHTML(card, count === 0, null, count > 0 && state.newCardIds && state.newCardIds.indexOf(card.id) !== -1) +
 (count > 0? '<span class="card-count">× ' + count + "</span>": "");
 storyGrid.appendChild(cell);
 });

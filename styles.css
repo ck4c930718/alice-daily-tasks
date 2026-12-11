@@ -2205,3 +2205,34 @@ body.lightbox-open { overflow: hidden; }
   color: rgba(255, 248, 220, 0.85);
   box-shadow: none;
 }
+
+/* ---------- 新卡花寫體 New 標記 ---------- */
+.card-new-badge {
+  position: absolute;
+  top: 12px;
+  left: 10px;
+  z-index: 8;
+  padding: 1px 14px 3px;
+  border: 1px solid rgba(255, 233, 168, 0.95);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(122, 31, 52, 0.96), rgba(74, 20, 44, 0.94));
+  color: #ffd76e;
+  font-family: "Great Vibes", "Snell Roundhand", cursive;
+  font-size: 1.65rem;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65), 0 0 12px rgba(255, 205, 80, 0.65);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45), 0 0 16px rgba(255, 205, 80, 0.55);
+  transform: rotate(-10deg);
+  pointer-events: none;
+  animation: card-new-pulse 1.6s ease-in-out infinite;
+}
+@keyframes card-new-pulse {
+  0%, 100% { transform: rotate(-10deg) scale(1); }
+  50% { transform: rotate(-10deg) scale(1.09); }
+}
+.album-cell .card-new-badge { top: 8px; left: 7px; padding: 0 10px 2px; font-size: 1.25rem; }
+.ten-front .card-new-badge { top: 5px; left: 4px; padding: 0 7px 1px; font-size: 0.95rem; }
+@media (prefers-reduced-motion: reduce) {
+  .card-new-badge { animation: none; }
+}
