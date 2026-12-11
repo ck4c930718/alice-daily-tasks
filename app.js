@@ -816,6 +816,18 @@ stage.setAttribute("aria-label", waiting ? "點一下或滑動翻開卡牌"
 : (flipped ? "點擊放大觀看卡牌" : "點一下卡牌抽卡"));
 }
 
+/* 傳說降臨：大幅抖動＋縮放彈跳＋金色光芒爆發（CSS .is-legendary-burst）
+   ＋手機強震動節奏；單抽舞台與十連格子共用。 */
+var legendaryAutoTimer = null;
+function legendaryBurst(el, reduceMotion) {
+if (!el || reduceMotion) return;
+el.classList.remove("is-legendary-burst");
+void el.offsetWidth; /* 重新觸發動畫 */
+el.classList.add("is-legendary-burst");
+setTimeout(function () { el.classList.remove("is-legendary-burst"); }, 1500);
+if (navigator.vibrate) { try { navigator.vibrate([140, 60, 220, 60, 340]); } catch (e) {} }
+}
+
 function revealPendingFlip(direction) {
 if (!pendingFlip || !pendingFlip.ready) return;
 if (Date.now() < pendingFlip.armedAt) return;
@@ -844,10 +856,26 @@ var wrapR = $("draw-float"); if (wrapR) wrapR.classList.remove("is-waiting");
 stage.tabIndex = 0;
 stage.setAttribute("aria-label", "點擊放大觀看卡牌");
 renderDraw();
+var isLegendary = pending.card.rarity === "legendary";
 $("draw-result").textContent =
 "抽到了" + pending.card.name + "（來自《" + (pending.card.story || "愛麗絲夢遊仙境") + "》）" +
 (pending.isNew ? "，新卡入圖鑑！" : "，目前共收集 " + state.collection[pending.card.id] + " 張。") +
-(credits() > 0 ? "點卡放大觀看，關閉後點卡抽下一張。" : "點卡放大觀看。");
+(isLegendary ? "傳說降臨！即將放大展示，關閉後回到抽卡。" :
+(credits() > 0 ? "點卡放大觀看，關閉後點卡抽下一張。" : "點卡放大觀看。"));
+if (isLegendary) {
+/* 翻開後先浮誇震動＋光芒爆發，再直接卡面放大展示
+   （放大檢視播放立繪動態影片一次後淡回靜圖，關閉回到抽卡） */
+legendaryBurst(stage, pending.reduceMotion);
+if (legendaryAutoTimer) clearTimeout(legendaryAutoTimer);
+legendaryAutoTimer = setTimeout(function () {
+legendaryAutoTimer = null;
+var box = $("card-lightbox");
+if (lastDrawnCard === pending.card && stage.classList.contains("is-flipped") &&
+box && box.hidden) {
+openCardLightbox(pending.card, true);
+}
+}, pending.reduceMotion ? 350 : 1400);
+}
 }, pending.reduceMotion ? 0 : 950);
 }
 
@@ -912,6 +940,7 @@ return;
 }
 drawing = true;
 lastDrawnCard = null;
+if (legendaryAutoTimer) { clearTimeout(legendaryAutoTimer); legendaryAutoTimer = null; }
 hideTenDraw();
 state.drawsUsed += 1;
 var card = pickCard();
@@ -946,7 +975,7 @@ if (pendingFlip && pendingFlip.card === card) pendingFlip.ready = true;
 function hideTenDraw() {
 var box = $("ten-draw"); if (box) box.hidden = true;
 var stageWrap = document.querySelector(".draw-stage"); if (stageWrap) stageWrap.hidden = false;
-if (tenDraw && tenDraw.timer) clearInterval(tenDraw.timer);
+if (tenDraw && tenDraw.timer) { clearInterval(tenDraw.timer); clearTimeout(tenDraw.timer); }
 tenDraw = null;
 }
 function startTenDraw() {
@@ -966,7 +995,7 @@ state.collection[card.id] = (state.collection[card.id] || 0) + 1;
 results.push({ card: card, isNew: isNew });
 }
 touch();
-tenDraw = { results: results, flipping: false, done: false, timer: null };
+tenDraw = { results: results, flipping: false, done: false, timer: null, idx: 0 };
 var grid = $("ten-grid");
 grid.innerHTML = results.map(function (r) {
 return '<div class="ten-cell" data-card-id="' + r.card.id + '">' +
@@ -992,17 +1021,14 @@ renderDraw();
 var cells = $("ten-grid").querySelectorAll(".ten-cell");
 var reduceMotion = window.matchMedia &&
 window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var idx = 0;
-function flipNext() {
-if (!tenDraw) return;
-if (idx >= cells.length) {
-clearInterval(tenDraw.timer);
-tenDraw.timer = null;
-tenDraw.flipping = false;
-tenDraw.done = true;
+var current = tenDraw;
+function finish() {
+current.timer = null;
+current.flipping = false;
+current.done = true;
 var counts = { legendary: 0, rare: 0, common: 0 };
 var newCount = 0;
-tenDraw.results.forEach(function (r) {
+current.results.forEach(function (r) {
 counts[r.card.rarity]++;
 if (r.isNew) newCount++;
 });
@@ -1010,26 +1036,35 @@ $("ten-hint").textContent = "十連抽完成，點卡可放大觀看";
 $("ten-result").textContent = "傳說 " + counts.legendary + " 張、稀有 " + counts.rare +
 " 張、普通 " + counts.common + " 張" + (newCount ? "，其中 " + newCount + " 張新卡入圖鑑！" : "。");
 renderDraw();
-return;
 }
+function step() {
+if (tenDraw !== current) return; /* 已離開十連（回到單抽等），停止續翻 */
+if (current.idx >= cells.length) { finish(); return; }
+var idx = current.idx++;
 var cell = cells[idx];
+var card = current.results[idx].card;
 cell.classList.add("is-flipped");
-if (tenDraw.results[idx].card.rarity === "legendary") {
+if (card.rarity === "legendary") {
 cell.classList.add("is-legendary-ten");
-if (!reduceMotion) {
 cell.classList.add("is-legendary-shake");
-setTimeout(function () { cell.classList.remove("is-legendary-shake"); }, 750);
-if (navigator.vibrate) { try { navigator.vibrate([70, 40, 140]); } catch (e) {} }
-}
-}
-idx++;
-}
-if (reduceMotion) {
-while (idx < cells.length) flipNext();
+setTimeout(function () { cell.classList.remove("is-legendary-shake"); }, 1200);
+legendaryBurst(cell, reduceMotion);
+$("ten-hint").textContent = "傳說降臨！" + card.name + "即將放大展示…";
+/* 震動光芒後直接卡面放大展示（影片播一次淡回靜圖）；
+   暫停依序翻開，關閉放大後繼續翻剩下的卡 */
+current.timer = setTimeout(function () {
+if (tenDraw !== current) return;
+openCardLightbox(card, false, function () {
+if (tenDraw !== current || current.done) return;
+$("ten-hint").textContent = "翻開中…";
+current.timer = setTimeout(step, reduceMotion ? 0 : 380);
+});
+}, reduceMotion ? 350 : 1500);
 return;
 }
-flipNext();
-tenDraw.timer = setInterval(flipNext, 380);
+current.timer = setTimeout(step, reduceMotion ? 0 : 380);
+}
+step();
 }
 (function setupTenDraw() {
 var btn = $("btn-ten-draw");
@@ -1342,8 +1377,11 @@ return list[idx];
 
 /* ---------- 卡牌放大檢視 ---------- */
 var lightboxFromDraw = false;
-function openCardLightbox(card, fromDraw) {
+var lightboxOnClose = null;
+function openCardLightbox(card, fromDraw, onClose) {
 lightboxFromDraw = !!fromDraw;
+lightboxOnClose = (typeof onClose === "function") ? onClose : null;
+if (legendaryAutoTimer) { clearTimeout(legendaryAutoTimer); legendaryAutoTimer = null; }
 var box = $("card-lightbox");
 if (!box || !card) return;
 $("lightbox-card").innerHTML = cardHTML(card, false, "lightbox");
@@ -1388,6 +1426,9 @@ $("draw-result").textContent = "";
 setDrawHint(false);
 }
 lightboxFromDraw = false;
+var onClose = lightboxOnClose;
+lightboxOnClose = null;
+if (onClose) onClose(); /* 十連傳說放大關閉後續翻剩下的卡 */
 }
 (function setupLightbox() {
 var box = $("card-lightbox");

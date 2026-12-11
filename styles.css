@@ -2027,3 +2027,124 @@ body.lightbox-open { overflow: hidden; }
   .ten-cell.is-legendary-shake { animation: none; }
   .ten-cell.is-legendary-ten .game-card { animation: none; }
 }
+
+/* ===== 傳說抽卡浮誇震動＋十連小卡立繪修正（20261211ag）=====
+   根因（十連傳說卡只剩紅色圓圈與名字、立繪不見）：
+   十連格子僅約 65px 寬，但傳說卡名牌匾沿用大卡樣式
+   padding:4px 26px＋border-radius:999px，牌匾寬度遠超格子，
+   卡名被擠成直排、牌匾撐成巨大紅色橢圓蓋滿整張卡，
+   把立繪完全遮住；8px 邊框/outline 與 56px 角飾紋章
+   在小卡上也過大。修正：十連小卡的傳說牌匾/邊框/紋章
+   全面縮放，卡名單行不換行，立繪正常顯示。 */
+.ten-front .game-card .card-art { z-index: 0; }
+.ten-front .game-card .card-img { display: block; }
+.ten-front .game-card.rarity-legendary {
+  border-width: 3px;
+  outline-width: 2px;
+  outline-offset: -7px;
+  box-shadow:
+    0 0 0 1px rgba(62, 38, 6, 0.98),
+    0 0 0 2px rgba(246, 214, 124, 0.7),
+    0 0 18px rgba(255, 205, 92, 0.9),
+    inset 0 0 0 1px rgba(255, 248, 220, 0.7),
+    inset 0 0 18px rgba(74, 21, 48, 0.45);
+}
+.ten-front .game-card.rarity-legendary::before {
+  inset: 3px;
+  border-width: 1px;
+  outline-width: 2px;
+  outline-offset: 1px;
+  background:
+    var(--crest-crown) center top / 26px 15px no-repeat,
+    var(--crest-shield) center bottom / 18px 18px no-repeat,
+    var(--crest-gem) left center / 10px 16px no-repeat,
+    var(--crest-gem) right center / 10px 16px no-repeat,
+    var(--corner-gold-tl) left top / 22px 22px no-repeat,
+    var(--corner-gold-tr) right top / 22px 22px no-repeat,
+    var(--corner-gold-bl) left bottom / 22px 22px no-repeat,
+    var(--corner-gold-br) right bottom / 22px 22px no-repeat;
+}
+.ten-front .card-caption { padding: 14px 2px 5px; }
+.ten-front .game-card.rarity-legendary .card-name {
+  padding: 1px 7px;
+  max-width: 96%;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: clamp(0.58rem, 2.4vw, 0.78rem);
+  letter-spacing: 0.02em;
+  border-width: 1px;
+  outline-width: 1px;
+  outline-offset: 1px;
+}
+/* 傳說翻開：大幅抖動＋縮放彈跳（單抽舞台與十連格子共用） */
+.draw-card.is-legendary-burst {
+  animation: legendary-burst-shake 1.15s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  z-index: 5;
+}
+.ten-cell { position: relative; }
+.ten-cell.is-legendary-burst {
+  animation: ten-legendary-burst-shake 1.15s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  z-index: 6;
+}
+@keyframes legendary-burst-shake {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  8% { transform: translate(-11px, 5px) rotate(-3.4deg) scale(1.07); }
+  18% { transform: translate(12px, -6px) rotate(3.6deg) scale(1.13); }
+  28% { transform: translate(-13px, -8px) rotate(-3deg) scale(1.16); }
+  38% { transform: translate(11px, 8px) rotate(2.6deg) scale(1.1); }
+  48% { transform: translate(-9px, 4px) rotate(-2deg) scale(1.14); }
+  58% { transform: translate(8px, -5px) rotate(1.7deg) scale(1.06); }
+  70% { transform: translate(-6px, -3px) rotate(-1.2deg) scale(1.09); }
+  82% { transform: translate(4px, 3px) rotate(0.8deg) scale(1.03); }
+  92% { transform: translate(-2px, -1px) rotate(-0.4deg) scale(1.015); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+@keyframes ten-legendary-burst-shake {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  8% { transform: translate(-7px, 3px) rotate(-5deg) scale(1.18); }
+  18% { transform: translate(8px, -4px) rotate(5.5deg) scale(1.3); }
+  28% { transform: translate(-8px, -5px) rotate(-4.5deg) scale(1.36); }
+  38% { transform: translate(7px, 5px) rotate(4deg) scale(1.24); }
+  48% { transform: translate(-6px, 3px) rotate(-3deg) scale(1.3); }
+  58% { transform: translate(5px, -3px) rotate(2.4deg) scale(1.16); }
+  70% { transform: translate(-4px, -2px) rotate(-1.8deg) scale(1.2); }
+  82% { transform: translate(3px, 2px) rotate(1.1deg) scale(1.08); }
+  92% { transform: translate(-1px, -1px) rotate(-0.5deg) scale(1.03); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+/* 金色光芒爆發：放射光線旋轉擴散＋中心閃光 */
+.draw-card.is-legendary-burst::before,
+.draw-card.is-legendary-burst::after,
+.ten-cell.is-legendary-burst::after {
+  content: "";
+  position: absolute;
+  inset: -42%;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 246, 207, 0.95) 0%, rgba(255, 215, 110, 0.55) 32%, transparent 62%),
+    repeating-conic-gradient(from 0deg, rgba(255, 220, 130, 0.75) 0deg 7deg, transparent 7deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  animation: legendary-rays-burst 1.15s ease-out forwards;
+}
+.draw-card.is-legendary-burst::after {
+  inset: -30%;
+  animation-delay: 0.12s;
+  animation-direction: reverse;
+}
+.ten-cell.is-legendary-burst::after { inset: -70%; }
+@keyframes legendary-rays-burst {
+  0% { opacity: 0; transform: rotate(0deg) scale(0.45); }
+  18% { opacity: 1; }
+  55% { opacity: 0.95; }
+  100% { opacity: 0; transform: rotate(52deg) scale(1.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-card.is-legendary-burst,
+  .ten-cell.is-legendary-burst { animation: none; }
+  .draw-card.is-legendary-burst::before,
+  .draw-card.is-legendary-burst::after,
+  .ten-cell.is-legendary-burst::after { animation: none; opacity: 0; }
+}
