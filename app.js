@@ -179,6 +179,141 @@ var selectedTaskIds = {}; // 本機選取狀態，不寫入共享同步資料
 
 function $(id) { return document.getElementById(id);}
 
+/* ---------- 音效與震動（每台裝置各自偏好） ---------- */
+var FEEDBACK_PREFS_KEY = "alice-feedback-prefs-v1";
+var feedbackPrefs = { sound: true, vibration: true };
+try {
+var savedFeedback = JSON.parse(localStorage.getItem(FEEDBACK_PREFS_KEY) || "null");
+if (savedFeedback && typeof savedFeedback === "object") {
+if (typeof savedFeedback.sound === "boolean") feedbackPrefs.sound = savedFeedback.sound;
+if (typeof savedFeedback.vibration === "boolean") feedbackPrefs.vibration = savedFeedback.vibration;
+}
+} catch (e) { /* localStorage 不可用時使用預設開啟 */ }
+var audioContext = null;
+var audioMaster = null;
+function saveFeedbackPrefs() {
+try { localStorage.setItem(FEEDBACK_PREFS_KEY, JSON.stringify(feedbackPrefs)); } catch (e) {}
+}
+function renderFeedbackToggles() {
+var soundBtn = $("toggle-sound");
+var vibrationBtn = $("toggle-vibration");
+if (soundBtn) {
+soundBtn.textContent = "音效：" + (feedbackPrefs.sound ? "開" : "關");
+soundBtn.setAttribute("aria-pressed", String(feedbackPrefs.sound));
+soundBtn.classList.toggle("is-off", !feedbackPrefs.sound);
+}
+if (vibrationBtn) {
+vibrationBtn.textContent = "震動：" + (feedbackPrefs.vibration ? "開" : "關");
+vibrationBtn.setAttribute("aria-pressed", String(feedbackPrefs.vibration));
+vibrationBtn.classList.toggle("is-off", !feedbackPrefs.vibration);
+}
+}
+/* iOS 必須在使用者手勢中建立／喚醒 AudioContext。 */
+function ensureAudio() {
+if (!feedbackPrefs.sound) return null;
+try {
+var AudioCtor = window.AudioContext || window.webkitAudioContext;
+if (!AudioCtor) return null;
+if (!audioContext) {
+audioContext = new AudioCtor();
+audioMaster = audioContext.createGain();
+audioMaster.gain.value = 0.16;
+audioMaster.connect(audioContext.destination);
+}
+if (audioContext.state === "suspended") audioContext.resume();
+return audioContext;
+} catch (e) { return null; }
+}
+function synthTone(freq, endFreq, delay, duration, type, volume) {
+var ctx = ensureAudio();
+if (!ctx || !audioMaster) return;
+var start = ctx.currentTime + (delay || 0);
+var osc = ctx.createOscillator();
+var gain = ctx.createGain();
+osc.type = type || "sine";
+osc.frequency.setValueAtTime(freq, start);
+if (endFreq && endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(1, endFreq), start + duration);
+gain.gain.setValueAtTime(0.0001, start);
+gain.gain.exponentialRampToValueAtTime(volume || 0.5, start + 0.012);
+gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+osc.connect(gain);
+gain.connect(audioMaster);
+osc.start(start);
+osc.stop(start + duration + 0.03);
+}
+function synthFlipNoise(delay, pitchStep) {
+var ctx = ensureAudio();
+if (!ctx || !audioMaster) return;
+var start = ctx.currentTime + (delay || 0);
+var duration = 0.16;
+var buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+var data = buffer.getChannelData(0);
+for (var i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+var source = ctx.createBufferSource();
+source.buffer = buffer;
+var filter = ctx.createBiquadFilter();
+filter.type = "bandpass";
+filter.Q.value = 0.8;
+filter.frequency.setValueAtTime(900 + (pitchStep || 0) * 55, start);
+filter.frequency.exponentialRampToValueAtTime(2400 + (pitchStep || 0) * 90, start + duration);
+var gain = ctx.createGain();
+gain.gain.setValueAtTime(0.0001, start);
+gain.gain.exponentialRampToValueAtTime(0.42, start + 0.025);
+gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+source.connect(filter);
+filter.connect(gain);
+gain.connect(audioMaster);
+source.start(start);
+}
+function playSound(name, detail) {
+if (!feedbackPrefs.sound) return;
+if (name === "click") {
+synthTone(660, 520, 0, 0.055, "sine", 0.22);
+} else if (name === "flip") {
+synthFlipNoise(0, detail || 0);
+synthTone(330 + (detail || 0) * 18, 720 + (detail || 0) * 28, 0.015, 0.15, "triangle", 0.2);
+} else if (name === "legendary") {
+[523.25, 659.25, 783.99, 1046.5, 1318.51].forEach(function (freq, i) {
+synthTone(freq, freq, i * 0.09, 0.52, "sine", 0.42);
+synthTone(freq * 2, freq * 2, i * 0.09, 0.3, "triangle", 0.12);
+});
+synthTone(1567.98, 2093, 0.48, 0.65, "sine", 0.28);
+} else if (name === "task") {
+synthTone(659.25, 659.25, 0, 0.16, "triangle", 0.34);
+synthTone(987.77, 987.77, 0.11, 0.28, "sine", 0.36);
+}
+}
+function vibrateDevice(pattern) {
+if (!feedbackPrefs.vibration || !navigator.vibrate) return;
+try { navigator.vibrate(pattern); } catch (e) {}
+}
+(function setupFeedbackControls() {
+renderFeedbackToggles();
+var soundBtn = $("toggle-sound");
+var vibrationBtn = $("toggle-vibration");
+if (soundBtn) soundBtn.addEventListener("click", function () {
+feedbackPrefs.sound = !feedbackPrefs.sound;
+saveFeedbackPrefs();
+renderFeedbackToggles();
+if (feedbackPrefs.sound) playSound("click");
+});
+if (vibrationBtn) vibrationBtn.addEventListener("click", function () {
+feedbackPrefs.vibration = !feedbackPrefs.vibration;
+saveFeedbackPrefs();
+renderFeedbackToggles();
+playSound("click");
+if (feedbackPrefs.vibration) vibrateDevice(35);
+});
+document.addEventListener("pointerdown", ensureAudio, { passive: true });
+document.addEventListener("keydown", ensureAudio);
+document.addEventListener("click", function (e) {
+var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+if (!btn || btn.disabled || btn.id === "toggle-sound" || btn.id === "toggle-vibration" ||
+btn.id === "btn-complete-selected") return;
+playSound("click");
+});
+})();
+
 function taipeiToday() {
 try {
 return new Intl.DateTimeFormat("en-CA", {
@@ -640,6 +775,7 @@ state.totalCompletedEver += grant;
 }
 });
 selectedTaskIds = {};
+playSound("task");
 touch();
 renderAll();
 scheduleSave();
@@ -820,12 +956,14 @@ stage.setAttribute("aria-label", waiting ? "點一下或滑動翻開卡牌"
    ＋手機強震動節奏；單抽舞台與十連格子共用。 */
 var legendaryAutoTimer = null;
 function legendaryBurst(el, reduceMotion) {
-if (!el || reduceMotion) return;
+if (!el) return;
+playSound("legendary");
+if (reduceMotion) return;
 el.classList.remove("is-legendary-burst");
 void el.offsetWidth; /* 重新觸發動畫 */
 el.classList.add("is-legendary-burst");
 setTimeout(function () { el.classList.remove("is-legendary-burst"); }, 1500);
-if (navigator.vibrate) { try { navigator.vibrate([140, 60, 220, 60, 340]); } catch (e) {} }
+vibrateDevice([140, 60, 220, 60, 340]);
 }
 
 function revealPendingFlip(direction) {
@@ -833,6 +971,7 @@ if (!pendingFlip || !pendingFlip.ready) return;
 if (Date.now() < pendingFlip.armedAt) return;
 var pending = pendingFlip;
 pendingFlip = null;
+playSound("flip");
 suppressDrawClickUntil = Date.now() + 700;
 setDrawHint(false);
 var stage = $("draw-card");
@@ -1044,6 +1183,7 @@ var idx = current.idx++;
 var cell = cells[idx];
 var card = current.results[idx].card;
 cell.classList.add("is-flipped");
+playSound("flip", idx);
 if (card.rarity === "legendary") {
 cell.classList.add("is-legendary-ten");
 cell.classList.add("is-legendary-shake");

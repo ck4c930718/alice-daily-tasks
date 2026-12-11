@@ -2148,3 +2148,32 @@ body.lightbox-open { overflow: hidden; }
   .draw-card.is-legendary-burst::after,
   .ten-cell.is-legendary-burst::after { animation: none; opacity: 0; }
 }
+
+
+/* ---------- 音效與震動開關 ---------- */
+.feedback-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.feedback-toggle {
+  appearance: none;
+  border: 1px solid rgba(232, 200, 119, 0.9);
+  border-radius: 999px;
+  padding: 7px 16px;
+  background: linear-gradient(180deg, rgba(255, 248, 220, 0.96), rgba(217, 171, 74, 0.92));
+  color: #33244f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(36, 26, 61, 0.18);
+}
+.feedback-toggle:hover { transform: translateY(-1px); }
+.feedback-toggle:focus-visible { outline: 3px solid rgba(255, 233, 168, 0.95); outline-offset: 2px; }
+.feedback-toggle.is-off {
+  background: rgba(51, 36, 79, 0.72);
+  color: rgba(255, 248, 220, 0.78);
+  box-shadow: none;
+}
