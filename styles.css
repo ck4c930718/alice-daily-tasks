@@ -1893,3 +1893,78 @@ body.lightbox-open { overflow: hidden; }
   .lightbox-card .game-card.card-queen-of-hearts.zoom-live.zoom-done .card-art { animation: none; transform: none; }
   .game-card.card-queen-of-hearts.is-live2d .card-img { transform: none; }
 }
+
+/* ===== 抽卡殘留文字修正＋十連抽（最終版，檔尾確保不被覆蓋）=====
+   根因：翻開時卡背提示文字被換回閒置提示，且 iOS Safari
+   backface-visibility 不穩，文字透到卡面。修正：翻開後清空
+   提示文字（JS）＋翻轉過半後卡背 visibility:hidden 雙重保險。 */
+.draw-card.is-flipped .draw-back {
+  visibility: hidden;
+  transition: visibility 0s linear 0.45s;
+}
+.draw-card:not(.is-flipped) .draw-back { visibility: visible; }
+
+/* 十連抽：5 張一列、共兩列，手機寬度適配 */
+.ten-draw-bar { display: flex; justify-content: center; padding: 10px 0 4px; }
+.ten-draw { padding: 8px 0 4px; }
+.ten-hint { text-align: center; margin: 4px 0 12px; font-weight: 700; color: var(--plum); }
+.ten-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ten-cell { aspect-ratio: 3 / 4.2; perspective: 700px; }
+.ten-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1.15);
+}
+.ten-cell.is-flipped .ten-inner { transform: rotateY(180deg); }
+.ten-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ten-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f3e8cd;
+  background:
+    repeating-conic-gradient(from 45deg, rgba(217, 171, 74, 0.14) 0deg 12deg, transparent 12deg 24deg),
+    linear-gradient(160deg, rgba(74, 54, 115, 0.55), rgba(36, 26, 61, 0.82)),
+    url("assets/bg-storybook.webp") center / cover no-repeat;
+  border: 2px solid var(--gold-bright);
+  outline: 2px double rgba(217, 171, 74, 0.6);
+  outline-offset: -6px;
+  animation: draw-breathe 2.6s ease-in-out infinite;
+}
+.ten-front { transform: rotateY(180deg); }
+.ten-cell.is-flipped .ten-back {
+  visibility: hidden;
+  transition: visibility 0s linear 0.35s;
+  animation: none;
+}
+.ten-front .game-card { height: 100%; border-radius: 10px; }
+.ten-front .card-caption { padding: 18px 3px 6px; }
+.ten-front .card-name { font-size: clamp(0.62rem, 2.6vw, 0.85rem); letter-spacing: 0.02em; }
+.ten-front .card-name-en { display: none; }
+.ten-front .card-rarity { font-size: clamp(0.55rem, 2.2vw, 0.72rem); letter-spacing: 0.18em; text-indent: 0.18em; margin-top: 1px; }
+.ten-front .card-story, .ten-front .card-line { display: none; }
+.ten-front .card-ornament { top: 5px; padding: 1px 6px; }
+.ten-front .card-ornament .story-icon { width: 12px; height: 12px; max-width: 12px; max-height: 12px; }
+.ten-front .game-card.rarity-legendary { border-width: 3px; outline-width: 3px; outline-offset: -9px; }
+.ten-cell.is-legendary-ten { filter: drop-shadow(0 0 12px rgba(255, 205, 80, 0.95)); }
+.ten-actions { display: flex; justify-content: center; gap: 10px; padding-top: 8px; }
+@media (max-width: 480px) { .ten-grid { gap: 5px; } }
+@media (prefers-reduced-motion: reduce) {
+  .ten-inner { transition: none; }
+  .ten-back { animation: none; }
+}

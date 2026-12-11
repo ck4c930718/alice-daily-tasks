@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+TC:wght@600;700;900&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261211ad">
+<link rel="stylesheet" href="styles.css?v=20261211ae">
 </head>
 <body>
 <!-- 仙境故事小圖示定義（全站共用，金色精緻線條） -->
@@ -191,6 +191,18 @@
         </div>
       </div>
       <p id="draw-result" class="draw-result muted"></p>
+      <div class="ten-draw-bar">
+        <button id="btn-ten-draw" class="btn btn-primary" type="button">十連抽（10 次）</button>
+      </div>
+      <div id="ten-draw" class="ten-draw" hidden>
+        <p id="ten-hint" class="ten-hint">點一下，依序翻開十張卡</p>
+        <div id="ten-grid" class="ten-grid" role="button" tabindex="0" aria-label="點一下依序翻開十張卡"></div>
+        <p id="ten-result" class="draw-result muted"></p>
+        <div class="ten-actions">
+          <button id="btn-ten-again" class="btn btn-primary btn-small" type="button">再十連抽</button>
+          <button id="btn-ten-close" class="btn btn-ghost btn-small" type="button">回到單抽</button>
+        </div>
+      </div>
     </section>
 
     <!-- 卡牌圖鑑 -->
@@ -275,7 +287,7 @@
   </div>
 </div>
 
-<script src="config.js?v=20261211ad"></script>
-<script src="app.js?v=20261211ad"></script>
+<script src="config.js?v=20261211ae"></script>
+<script src="app.js?v=20261211ae"></script>
 </body>
 </html>

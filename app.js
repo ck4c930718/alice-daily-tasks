@@ -161,6 +161,7 @@ var drawing = false;
 var pendingFlip = null; // 已抽出、等待使用者手動翻開的卡
 var lastDrawnCard = null; // 已翻開、可點擊放大的抽卡結果
 var suppressDrawClickUntil = 0;
+var tenDraw = null; // 十連抽狀態 {cards, flipping, done, timer}
 var expandedStories = {};
 var selectedTaskIds = {}; // 本機選取狀態，不寫入共享同步資料
 
@@ -759,6 +760,8 @@ return '<div class="game-card rarity-' + card.rarity + (card.id === "queen-of-he
 function renderDraw() {
 $("draw-credits").textContent = credits();
 $("tab-credits").textContent = credits();
+var tenBtn = $("btn-ten-draw");
+if (tenBtn) tenBtn.disabled = Boolean(drawing || pendingFlip || (tenDraw && tenDraw.flipping));
 // 無抽卡按鈕：閒置卡背提示依剩餘次數更新（等待翻開時不覆蓋提示）
 var stage = $("draw-card");
 if (stage && !pendingFlip && !stage.classList.contains("is-flipped")) setDrawHint(false);
@@ -772,8 +775,9 @@ function setDrawHint(waiting) {
 var stage = $("draw-card");
 var text = $("draw-back-text");
 var flipped = stage.classList.contains("is-flipped");
+/* 翻開後卡背提示文字必須清空，避免文字透到卡面（殘留文字根因） */
 if (text) text.innerHTML = waiting ? "點一下或滑動<br>翻開"
-: (credits() > 0 ? "點一下卡牌<br>抽卡" : "完成任務後<br>來翻開一張卡");
+: (flipped ? "" : (credits() > 0 ? "點一下卡牌<br>抽卡" : "完成任務後<br>來翻開一張卡"));
 stage.classList.toggle("is-awaiting-flip", waiting);
 var wrap = $("draw-float");
 // 閒置卡背與等待翻開都呼吸起伏＋微微發光；翻開後停止
@@ -802,6 +806,7 @@ inner.style.transform = "rotateY(-180deg)";
 inner.style.transform = "";
 }
 stage.classList.add("is-flipped");
+var backText = $("draw-back-text"); if (backText) backText.innerHTML = "";
 setTimeout(function () {
 stage.classList.remove("is-flipping");
 drawing = false;
@@ -878,6 +883,7 @@ return;
 }
 drawing = true;
 lastDrawnCard = null;
+hideTenDraw();
 state.drawsUsed += 1;
 var card = pickCard();
 var isNew =!state.collection[card.id];
@@ -906,6 +912,112 @@ setTimeout(function () {
 if (pendingFlip && pendingFlip.card === card) pendingFlip.ready = true;
 }, (!reduceMotion && wasFlipped) ? 950 : 650);
 }
+
+/* ---------- 十連抽 ---------- */
+function hideTenDraw() {
+var box = $("ten-draw"); if (box) box.hidden = true;
+var stageWrap = document.querySelector(".draw-stage"); if (stageWrap) stageWrap.hidden = false;
+if (tenDraw && tenDraw.timer) clearInterval(tenDraw.timer);
+tenDraw = null;
+}
+function startTenDraw() {
+if (!state || drawing || pendingFlip || (tenDraw && tenDraw.flipping)) return;
+if (credits() < 10) {
+$("draw-result").textContent = "十連抽需要 10 次抽卡次數，目前只有 " + credits() + " 次，完成更多任務再來吧。";
+return;
+}
+drawing = true;
+lastDrawnCard = null;
+state.drawsUsed += 10;
+var results = [];
+for (var i = 0; i < 10; i++) {
+var card = pickCard();
+var isNew = !state.collection[card.id];
+state.collection[card.id] = (state.collection[card.id] || 0) + 1;
+results.push({ card: card, isNew: isNew });
+}
+touch();
+tenDraw = { results: results, flipping: false, done: false, timer: null };
+var grid = $("ten-grid");
+grid.innerHTML = results.map(function (r) {
+return '<div class="ten-cell" data-card-id="' + r.card.id + '">' +
+'<div class="ten-inner">' +
+'<div class="ten-face ten-back" aria-hidden="true"><svg width="20" height="20" class="story-icon" aria-hidden="true"><use href="#icon-key"></use></svg></div>' +
+'<div class="ten-face ten-front">' + cardHTML(r.card, false) + "</div>" +
+"</div></div>";
+}).join("");
+$("ten-hint").textContent = "點一下，依序翻開十張卡";
+$("ten-result").textContent = "";
+$("draw-result").textContent = "";
+var stageWrap = document.querySelector(".draw-stage"); if (stageWrap) stageWrap.hidden = true;
+$("ten-draw").hidden = false;
+drawing = false;
+renderAll();
+scheduleSave();
+}
+function flipTenSequentially() {
+if (!tenDraw || tenDraw.flipping || tenDraw.done) return;
+tenDraw.flipping = true;
+$("ten-hint").textContent = "翻開中…";
+renderDraw();
+var cells = $("ten-grid").querySelectorAll(".ten-cell");
+var reduceMotion = window.matchMedia &&
+window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var idx = 0;
+function flipNext() {
+if (!tenDraw) return;
+if (idx >= cells.length) {
+clearInterval(tenDraw.timer);
+tenDraw.timer = null;
+tenDraw.flipping = false;
+tenDraw.done = true;
+var counts = { legendary: 0, rare: 0, common: 0 };
+var newCount = 0;
+tenDraw.results.forEach(function (r) {
+counts[r.card.rarity]++;
+if (r.isNew) newCount++;
+});
+$("ten-hint").textContent = "十連抽完成，點卡可放大觀看";
+$("ten-result").textContent = "傳說 " + counts.legendary + " 張、稀有 " + counts.rare +
+" 張、普通 " + counts.common + " 張" + (newCount ? "，其中 " + newCount + " 張新卡入圖鑑！" : "。");
+renderDraw();
+return;
+}
+cells[idx].classList.add("is-flipped");
+if (tenDraw.results[idx].card.rarity === "legendary") cells[idx].classList.add("is-legendary-ten");
+idx++;
+}
+if (reduceMotion) {
+while (idx < cells.length) flipNext();
+return;
+}
+flipNext();
+tenDraw.timer = setInterval(flipNext, 380);
+}
+(function setupTenDraw() {
+var btn = $("btn-ten-draw");
+if (btn) btn.addEventListener("click", startTenDraw);
+var again = $("btn-ten-again");
+if (again) again.addEventListener("click", startTenDraw);
+var close = $("btn-ten-close");
+if (close) close.addEventListener("click", function () { hideTenDraw(); renderDraw(); });
+var grid = $("ten-grid");
+if (grid) {
+grid.addEventListener("click", function (e) {
+if (!tenDraw) return;
+if (!tenDraw.done) { flipTenSequentially(); return; }
+var cell = e.target.closest ? e.target.closest(".ten-cell") : null;
+if (cell && CARD_BY_ID[cell.getAttribute("data-card-id")]) {
+openCardLightbox(CARD_BY_ID[cell.getAttribute("data-card-id")], false);
+}
+});
+grid.addEventListener("keydown", function (e) {
+if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+e.preventDefault();
+flipTenSequentially();
+});
+}
+})();
 
 /* ---------- 圖鑑 ---------- */
 function renderAlbum() {
