@@ -265,6 +265,89 @@ filter.connect(gain);
 gain.connect(audioMaster);
 source.start(start);
 }
+/* 傳說音效：低沉莊嚴管弦樂感（定音鼓＋低音弦樂／銅管緩升＋低沉鐘聲）。 */
+function synthOrchTone(freq, delay, duration, type, volume, attack, filterFreq) {
+var ctx = ensureAudio();
+if (!ctx || !audioMaster) return;
+var start = ctx.currentTime + (delay || 0);
+var osc = ctx.createOscillator();
+var gain = ctx.createGain();
+osc.type = type || "sine";
+osc.frequency.setValueAtTime(freq, start);
+gain.gain.setValueAtTime(0.0001, start);
+gain.gain.exponentialRampToValueAtTime(volume || 0.3, start + (attack || 0.3));
+gain.gain.setValueAtTime(volume || 0.3, start + Math.max(attack || 0.3, duration - 0.45));
+gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+if (filterFreq) {
+var filter = ctx.createBiquadFilter();
+filter.type = "lowpass";
+filter.frequency.value = filterFreq;
+filter.Q.value = 0.6;
+osc.connect(filter);
+filter.connect(gain);
+} else {
+osc.connect(gain);
+}
+gain.connect(audioMaster);
+osc.start(start);
+osc.stop(start + duration + 0.05);
+}
+function synthTimpani(delay, volume) {
+var ctx = ensureAudio();
+if (!ctx || !audioMaster) return;
+var start = ctx.currentTime + (delay || 0);
+/* 鼓皮低頻重擊：音高快速下墜 */
+var osc = ctx.createOscillator();
+var gain = ctx.createGain();
+osc.type = "sine";
+osc.frequency.setValueAtTime(118, start);
+osc.frequency.exponentialRampToValueAtTime(46, start + 0.55);
+gain.gain.setValueAtTime(0.0001, start);
+gain.gain.exponentialRampToValueAtTime(volume || 0.85, start + 0.012);
+gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.85);
+osc.connect(gain);
+gain.connect(audioMaster);
+osc.start(start);
+osc.stop(start + 0.9);
+/* 鼓槌敲擊的低頻噪聲 */
+var duration = 0.22;
+var buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+var data = buffer.getChannelData(0);
+for (var i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+var source = ctx.createBufferSource();
+source.buffer = buffer;
+var filter = ctx.createBiquadFilter();
+filter.type = "lowpass";
+filter.frequency.value = 320;
+var noiseGain = ctx.createGain();
+noiseGain.gain.setValueAtTime(0.0001, start);
+noiseGain.gain.exponentialRampToValueAtTime(0.5, start + 0.008);
+noiseGain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+source.connect(filter);
+filter.connect(noiseGain);
+noiseGain.connect(audioMaster);
+source.start(start);
+}
+function synthLowBell(freq, delay, volume) {
+/* 低沉鐘聲：基音＋低倍泛音，長衰減、無高亢鈴聲 */
+synthOrchTone(freq, delay, 1.5, "sine", volume, 0.01, 900);
+synthOrchTone(freq * 2.02, delay, 1.0, "sine", volume * 0.38, 0.01, 1100);
+synthOrchTone(freq * 2.94, delay, 0.55, "sine", volume * 0.14, 0.01, 1300);
+}
+function playLegendarySound() {
+/* 約 1.9 秒：定音鼓重擊開場，低音弦樂與銅管緩升，低沉鐘聲收尾 */
+synthTimpani(0, 0.9);
+synthTimpani(0.55, 0.55);
+/* 低音弦樂根音（D2／A2）緩升鋪底 */
+synthOrchTone(73.42, 0.05, 1.85, "triangle", 0.5, 0.45, 520);
+synthOrchTone(110, 0.1, 1.8, "triangle", 0.34, 0.5, 620);
+/* 銅管和弦緩升（D3／F3／A3），低通濾波保持厚重不刺耳 */
+synthOrchTone(146.83, 0.18, 1.7, "sawtooth", 0.2, 0.55, 680);
+synthOrchTone(174.61, 0.24, 1.64, "sawtooth", 0.16, 0.6, 720);
+synthOrchTone(220, 0.3, 1.58, "sawtooth", 0.13, 0.65, 780);
+/* 低沉鐘聲在高潮處敲下 */
+synthLowBell(146.83, 0.55, 0.42);
+}
 function playSound(name, detail) {
 if (!feedbackPrefs.sound) return;
 if (name === "click") {
@@ -273,11 +356,7 @@ synthTone(660, 520, 0, 0.055, "sine", 0.22);
 synthFlipNoise(0, detail || 0);
 synthTone(330 + (detail || 0) * 18, 720 + (detail || 0) * 28, 0.015, 0.15, "triangle", 0.2);
 } else if (name === "legendary") {
-[523.25, 659.25, 783.99, 1046.5, 1318.51].forEach(function (freq, i) {
-synthTone(freq, freq, i * 0.09, 0.52, "sine", 0.42);
-synthTone(freq * 2, freq * 2, i * 0.09, 0.3, "triangle", 0.12);
-});
-synthTone(1567.98, 2093, 0.48, 0.65, "sine", 0.28);
+playLegendarySound();
 } else if (name === "task") {
 synthTone(659.25, 659.25, 0, 0.16, "triangle", 0.34);
 synthTone(987.77, 987.77, 0.11, 0.28, "sine", 0.36);
