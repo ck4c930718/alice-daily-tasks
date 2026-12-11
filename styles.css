@@ -1811,3 +1811,107 @@ body.lightbox-open { overflow: hidden; }
   .live2d-dust, .live2d-dust::after { animation: none; }
   .live2d-glint { display: none; }
 }
+
+/* ===== 愛麗絲放大檢視專屬動態（只套 lightbox 的愛麗絲卡）=====
+   1. 身體呼吸起伏：比一般傳說更明顯的縮放＋漂移，前傾朝觀者。
+   2. 眨眼：眼瞼層對準原圖眼睛（卡面 x≈48.4%、y≈23.2%），定期閉合。
+   3. 周遭撲克牌：四張小牌在原圖撲克牌附近不同速度上下浮動＋微旋轉。
+   4. 伸手觸摸：前景手（藍袖白袖口）自下方伸入、指尖光暈脈動。
+   動態層與立繪同 transform（視差位移＋縮放），呼吸由 .card-art 帶動，
+   因此眼瞼/小牌永遠貼齊立繪位置。 */
+.lightbox-card .game-card.alice-zoom-live .card-art {
+  animation: alice-zoom-breathe 4.2s ease-in-out infinite;
+  transform-origin: 50% 38%;
+}
+@keyframes alice-zoom-breathe {
+  0%, 100% { transform: scale(1.05) translateY(0.4%); }
+  50% { transform: scale(1.115) translateY(-2.1%); }
+}
+.alice-zoom-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  transform: translate(var(--art-x, 0px), var(--art-y, 0px)) scale(1.06);
+  transition: transform 0.25s ease-out;
+}
+/* 眨眼眼瞼：膚色橢圓＋下緣睫毛線，scaleY 由上往下閉合 */
+.alice-eyelid {
+  position: absolute;
+  left: 46.1%;
+  top: 21.9%;
+  width: 4.8%;
+  height: 2.1%;
+  border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+  background: linear-gradient(180deg, #f6dcC2, #eec9a6);
+  border-bottom: 2px solid rgba(96, 62, 40, 0.75);
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  animation: alice-blink 4.8s ease-in-out infinite;
+}
+@keyframes alice-blink {
+  0%, 90%, 100% { transform: scaleY(0); }
+  93.5%, 95.5% { transform: scaleY(1); }
+  98% { transform: scaleY(0.15); }
+}
+/* 周遭浮動小撲克牌：奶油牌面＋金邊＋紅菱形牌心（不用花色符號） */
+.alice-float-card {
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 0.68;
+  border-radius: 8%;
+  background: linear-gradient(160deg, #fffdf4, #f3e7cd);
+  border: 1.5px solid rgba(185, 138, 47, 0.85);
+  box-shadow: 0 6px 14px rgba(36, 26, 61, 0.35), inset 0 0 0 3px rgba(255, 253, 244, 0.9), inset 0 0 0 4.5px rgba(185, 138, 47, 0.45);
+  will-change: transform;
+}
+.alice-float-card::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  aspect-ratio: 1;
+  background: #b03a4b;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border-radius: 18%;
+}
+.alice-float-card.fc-1 { left: 9%; top: 17%; animation: alice-card-float-a 3.6s ease-in-out infinite; }
+.alice-float-card.fc-2 { left: 15%; top: 30%; width: 7.5%; animation: alice-card-float-b 4.4s ease-in-out -1.2s infinite; }
+.alice-float-card.fc-3 { left: 63%; top: 32%; width: 8%; animation: alice-card-float-b 3.9s ease-in-out -0.6s infinite; }
+.alice-float-card.fc-4 { left: 68%; top: 45%; animation: alice-card-float-a 4.9s ease-in-out -2s infinite; }
+@keyframes alice-card-float-a {
+  0%, 100% { transform: translateY(6%) rotate(-7deg); }
+  50% { transform: translateY(-16%) rotate(4deg); }
+}
+@keyframes alice-card-float-b {
+  0%, 100% { transform: translateY(-12%) rotate(6deg); }
+  50% { transform: translateY(8%) rotate(-5deg); }
+}
+/* 伸手觸摸：前景手自卡面下方伸入，緩慢前伸再收回，指尖光暈脈動 */
+.alice-reach-hand {
+  position: absolute;
+  right: 2%;
+  bottom: -6%;
+  width: 46%;
+  opacity: 0.96;
+  filter: drop-shadow(0 10px 18px rgba(36, 26, 61, 0.45)) blur(0.4px);
+  transform-origin: 60% 100%;
+  animation: alice-reach 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes alice-reach {
+  0%, 100% { transform: translate(4%, 7%) rotate(3deg) scale(0.94); }
+  45%, 60% { transform: translate(-3%, -4%) rotate(-2deg) scale(1.05); }
+}
+.alice-fingertip-halo { animation: alice-fingertip-pulse 2.8s ease-in-out infinite; transform-origin: 86px 34px; }
+@keyframes alice-fingertip-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.82); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightbox-card .game-card.alice-zoom-live .card-art,
+  .alice-eyelid, .alice-float-card, .alice-reach-hand, .alice-fingertip-halo { animation: none; }
+  .alice-eyelid { transform: scaleY(0); }
+  .alice-zoom-fx { transition: none; transform: none; }
+}

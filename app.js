@@ -720,13 +720,42 @@ return '<svg width="18" height="18" class="story-icon" aria-hidden="true"><use h
 }
 
 
-function cardHTML(card, locked) {
+/* 愛麗絲放大檢視專屬動態層：眨眼眼瞼（對準原圖眼睛位置 x≈48.4% y≈23.2%）、
+   周遭浮動小撲克牌、前景伸手觸摸（藍袖白袖口＋指尖光暈）。只在 lightbox 套用。 */
+function aliceZoomFxHTML() {
+var hand = '<svg class="alice-reach-hand" viewBox="0 0 200 270" aria-hidden="true">' +
+'<defs><radialGradient id="alice-fingertip-glow" cx="50%" cy="50%" r="50%">' +
+'<stop offset="0%" stop-color="#fff3c4" stop-opacity="0.95"/>' +
+'<stop offset="45%" stop-color="#ffe9a8" stop-opacity="0.45"/>' +
+'<stop offset="100%" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>' +
+'<circle class="alice-fingertip-halo" cx="86" cy="34" r="46" fill="url(#alice-fingertip-glow)"/>' +
+'<path d="M52 270 L66 196 Q70 178 92 176 L128 178 Q148 180 152 198 L162 270 Z" fill="#5d84ad"/>' +
+'<path d="M60 214 Q102 196 146 212 L150 236 Q104 220 58 238 Z" fill="#fdf8ec"/>' +
+'<g stroke="#f3d3b3" stroke-linecap="round" fill="none">' +
+'<path d="M96 182 L86 44" stroke-width="21"/>' +
+'<path d="M116 180 L122 58" stroke-width="19"/>' +
+'<path d="M134 186 L152 84" stroke-width="17"/>' +
+'<path d="M78 188 L52 96" stroke-width="17"/>' +
+'<path d="M72 196 Q40 176 34 140" stroke-width="19"/></g>' +
+'<ellipse cx="104" cy="184" rx="42" ry="34" fill="#f3d3b3"/>' +
+'<g fill="#fbe3e0"><ellipse cx="86" cy="40" rx="6" ry="8"/><ellipse cx="122" cy="54" rx="5.5" ry="7.5"/>' +
+'<ellipse cx="152" cy="80" rx="5" ry="7"/><ellipse cx="52" cy="92" rx="5" ry="7"/></g></svg>';
+return '<div class="alice-zoom-fx" aria-hidden="true">' +
+'<span class="alice-eyelid"></span>' +
+'<span class="alice-float-card fc-1"></span><span class="alice-float-card fc-2"></span>' +
+'<span class="alice-float-card fc-3"></span><span class="alice-float-card fc-4"></span>' +
+hand + "</div>";
+}
+
+function cardHTML(card, locked, context) {
+var aliceZoom = (!locked && card.id === "alice" && context === "lightbox");
 var art = locked
 ? '<div class="card-symbol" aria-hidden="true">？</div>'
 : '<div class="card-symbol" aria-hidden="true">' + storyIcon(card) + "</div>" +
-'<img class="card-img" src="assets/cards/' + card.id + '.webp" alt="' + card.name + '立繪" loading="lazy" onerror="this.remove()">';
+'<img class="card-img" src="assets/cards/' + card.id + '.webp" alt="' + card.name + '立繪" loading="lazy" onerror="this.remove()">' +
+(aliceZoom ? aliceZoomFxHTML() : "");
 var live2d = (!locked && card.rarity === "legendary");
-return '<div class="game-card rarity-' + card.rarity + (live2d ? " is-live2d" : "") + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
+return '<div class="game-card rarity-' + card.rarity + (live2d ? " is-live2d" : "") + (aliceZoom ? " alice-zoom-live" : "") + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
 '<div class="card-ornament" aria-hidden="true">' + storyIcon(card) + "</div>" +
 '<div class="card-art">' + art + "</div>" +
 (live2d ? '<div class="live2d-dust" aria-hidden="true"></div><div class="live2d-glint" aria-hidden="true"></div>' : "") +
@@ -1180,7 +1209,7 @@ function openCardLightbox(card, fromDraw) {
 lightboxFromDraw = !!fromDraw;
 var box = $("card-lightbox");
 if (!box || !card) return;
-$("lightbox-card").innerHTML = cardHTML(card, false);
+$("lightbox-card").innerHTML = cardHTML(card, false, "lightbox");
 $("lightbox-quote-text").textContent = "「" + randomQuoteFor(card) + "」";
 $("lightbox-quote-name").textContent = "——" + card.name;
 box.hidden = false;
