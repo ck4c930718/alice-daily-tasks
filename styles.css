@@ -1812,11 +1812,24 @@ body.lightbox-open { overflow: hidden; }
   .live2d-glint { display: none; }
 }
 
-/* 愛麗絲放大檢視：立繪動態影片滿版（呼吸/眨眼/伸手觸摸漂浮撲克牌皆在影片內） */
+/* 愛麗絲放大檢視：立繪動態影片滿版只播一次（呼吸/眨眼/伸手觸摸漂浮撲克牌皆在影片內），
+   播完淡出 crossfade 約 1 秒，淡化成原本立繪靜圖卡面後停留 */
 .game-card.alice-zoom-live .card-video {
   object-fit: cover;
   object-position: center 20%;
   pointer-events: none;
+  opacity: 1;
+  transition: transform 0.25s ease-out, opacity 1s ease-in-out;
 }
-/* 影片本身已含呼吸動態，關閉通用傳說呼吸避免雙重晃動 */
+.game-card.alice-zoom-live.alice-zoom-done .card-video { opacity: 0; }
+/* 影片播放中關閉通用傳說呼吸與光塵/光暈，避免雙重晃動與額外效果 */
 .lightbox-card .game-card.alice-zoom-live .card-art { animation: none; }
+.game-card.alice-zoom-live:not(.alice-zoom-done) .live2d-dust,
+.game-card.alice-zoom-live:not(.alice-zoom-done) .live2d-glint { opacity: 0; }
+/* 淡化回靜圖後，恢復一般傳說呼吸起伏（視差傾斜全程可用） */
+.lightbox-card .game-card.alice-zoom-live.alice-zoom-done .card-art {
+  animation: live2d-breathe 4.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-card.alice-zoom-live .card-video { transition: none; }
+}
