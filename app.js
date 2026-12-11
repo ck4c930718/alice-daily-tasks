@@ -183,14 +183,13 @@ var selectedTaskIds = {}; // 本機選取狀態，不寫入共享同步資料
 
 function $(id) { return document.getElementById(id);}
 
-/* ---------- 音效與震動（每台裝置各自偏好） ---------- */
+/* ---------- 音效（每台裝置各自偏好）；震動無開關，支援的裝置（Android）直接震 ---------- */
 var FEEDBACK_PREFS_KEY = "alice-feedback-prefs-v1";
-var feedbackPrefs = { sound: true, vibration: true };
+var feedbackPrefs = { sound: true };
 try {
 var savedFeedback = JSON.parse(localStorage.getItem(FEEDBACK_PREFS_KEY) || "null");
 if (savedFeedback && typeof savedFeedback === "object") {
 if (typeof savedFeedback.sound === "boolean") feedbackPrefs.sound = savedFeedback.sound;
-if (typeof savedFeedback.vibration === "boolean") feedbackPrefs.vibration = savedFeedback.vibration;
 }
 } catch (e) { /* localStorage 不可用時使用預設開啟 */ }
 var audioContext = null;
@@ -200,16 +199,10 @@ try { localStorage.setItem(FEEDBACK_PREFS_KEY, JSON.stringify(feedbackPrefs)); }
 }
 function renderFeedbackToggles() {
 var soundBtn = $("toggle-sound");
-var vibrationBtn = $("toggle-vibration");
 if (soundBtn) {
 soundBtn.textContent = "音效：" + (feedbackPrefs.sound ? "開" : "關");
 soundBtn.setAttribute("aria-pressed", String(feedbackPrefs.sound));
 soundBtn.classList.toggle("is-off", !feedbackPrefs.sound);
-}
-if (vibrationBtn) {
-vibrationBtn.textContent = "震動：" + (feedbackPrefs.vibration ? "開" : "關");
-vibrationBtn.setAttribute("aria-pressed", String(feedbackPrefs.vibration));
-vibrationBtn.classList.toggle("is-off", !feedbackPrefs.vibration);
 }
 }
 /* iOS 必須在使用者手勢中建立／喚醒 AudioContext。 */
@@ -367,31 +360,23 @@ synthTone(987.77, 987.77, 0.11, 0.28, "sine", 0.36);
 }
 }
 function vibrateDevice(pattern) {
-if (!feedbackPrefs.vibration || !navigator.vibrate) return;
+if (!navigator.vibrate) return;
 try { navigator.vibrate(pattern); } catch (e) {}
 }
 (function setupFeedbackControls() {
 renderFeedbackToggles();
 var soundBtn = $("toggle-sound");
-var vibrationBtn = $("toggle-vibration");
 if (soundBtn) soundBtn.addEventListener("click", function () {
 feedbackPrefs.sound = !feedbackPrefs.sound;
 saveFeedbackPrefs();
 renderFeedbackToggles();
 if (feedbackPrefs.sound) playSound("click");
 });
-if (vibrationBtn) vibrationBtn.addEventListener("click", function () {
-feedbackPrefs.vibration = !feedbackPrefs.vibration;
-saveFeedbackPrefs();
-renderFeedbackToggles();
-playSound("click");
-if (feedbackPrefs.vibration) vibrateDevice(35);
-});
 document.addEventListener("pointerdown", ensureAudio, { passive: true });
 document.addEventListener("keydown", ensureAudio);
 document.addEventListener("click", function (e) {
 var btn = e.target && e.target.closest ? e.target.closest("button") : null;
-if (!btn || btn.disabled || btn.id === "toggle-sound" || btn.id === "toggle-vibration" ||
+if (!btn || btn.disabled || btn.id === "toggle-sound" ||
 btn.id === "btn-complete-selected") return;
 playSound("click");
 });
