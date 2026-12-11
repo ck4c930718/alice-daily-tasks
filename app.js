@@ -720,10 +720,11 @@ return '<svg width="18" height="18" class="story-icon" aria-hidden="true"><use h
 }
 
 
-/* 放大檢視立繪動態影片對照表：之後紅心皇后等傳說卡加入時在此新增一筆即可 */
+/* 放大檢視立繪動態影片對照表：傳說卡加入時在此新增一筆即可 */
 var CARD_LIVE_VIDEOS = {
 "alice": "assets/cards/alice-live.mp4",
-"mad-hatter": "assets/cards/mad-hatter-live.mp4"
+"mad-hatter": "assets/cards/mad-hatter-live.mp4",
+"queen-of-hearts": "assets/cards/queen-of-hearts-live.mp4"
 };
 function cardHTML(card, locked, context) {
 var liveVideo = (!locked && context === "lightbox") ? CARD_LIVE_VIDEOS[card.id] : null;
@@ -742,7 +743,7 @@ var art = locked
 ? '<div class="card-symbol" aria-hidden="true">？</div>'
 : '<div class="card-symbol" aria-hidden="true">' + storyIcon(card) + "</div>" + artMedia;
 var live2d = (!locked && card.rarity === "legendary");
-return '<div class="game-card rarity-' + card.rarity + (live2d ? " is-live2d" : "") + (zoomLive ? " zoom-live" : "") + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
+return '<div class="game-card rarity-' + card.rarity + (card.id === "queen-of-hearts" ? " card-queen-of-hearts" : "") + (live2d ? " is-live2d" : "") + (zoomLive ? " zoom-live" : "") + '" style="--card-a:' + card.a + ";--card-b:" + card.b + '">' +
 '<div class="card-ornament" aria-hidden="true">' + storyIcon(card) + "</div>" +
 '<div class="card-art">' + art + "</div>" +
 (live2d ? '<div class="live2d-dust" aria-hidden="true"></div><div class="live2d-glint" aria-hidden="true"></div>' : "") +

@@ -1833,3 +1833,63 @@ body.lightbox-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .game-card.zoom-live .card-video { transition: none; }
 }
+
+/* ===== 紅心皇后專屬：臉不被邊框遮住（最終版，檔尾確保不被覆蓋）=====
+   立繪臉與皇冠在卡面正上方中央，原本頂部中央冠冕紋章正壓在臉上，
+   且通用呼吸縮放（scale 1.045~1.085＋上移）把臉再往上推。
+   修正：移除頂部中央冠冕紋章（保留盾徽/寶石/角飾）、立繪整體下移、
+   呼吸改小幅且不往上移；圖鑑/抽卡/放大（含動態影片）全適用。 */
+.game-card.card-queen-of-hearts .card-art {
+  inset: 3.2% 0 0 0;
+}
+.game-card.card-queen-of-hearts .card-img,
+.game-card.card-queen-of-hearts.zoom-live .card-video {
+  object-position: center top;
+}
+.game-card.card-queen-of-hearts.is-live2d .card-art,
+.lightbox-card .game-card.card-queen-of-hearts.zoom-live.zoom-done .card-art {
+  animation: queen-breathe 4.6s ease-in-out infinite;
+  transform-origin: 50% 0%;
+}
+@keyframes queen-breathe {
+  0%, 100% { transform: scale(1.005) translateY(0); }
+  50% { transform: scale(1.025) translateY(0.5%); }
+}
+.game-card.card-queen-of-hearts.is-live2d .card-img {
+  transform: translate(var(--art-x), var(--art-y)) scale(1.02);
+}
+.game-card.card-queen-of-hearts.rarity-legendary::before {
+  background:
+    var(--crest-shield) center bottom / 40px 40px no-repeat,
+    var(--crest-gem) left center / 20px 31px no-repeat,
+    var(--crest-gem) right center / 20px 31px no-repeat,
+    var(--corner-gold-tl) left top / 56px 56px no-repeat,
+    var(--corner-gold-tr) right top / 56px 56px no-repeat,
+    var(--corner-gold-bl) left bottom / 56px 56px no-repeat,
+    var(--corner-gold-br) right bottom / 56px 56px no-repeat;
+}
+.album-cell .game-card.card-queen-of-hearts.rarity-legendary::before {
+  background:
+    var(--crest-shield) center bottom / 32px 32px no-repeat,
+    var(--crest-gem) left center / 16px 25px no-repeat,
+    var(--crest-gem) right center / 16px 25px no-repeat,
+    var(--corner-gold-tl) left top / 46px 46px no-repeat,
+    var(--corner-gold-tr) right top / 46px 46px no-repeat,
+    var(--corner-gold-bl) left bottom / 46px 46px no-repeat,
+    var(--corner-gold-br) right bottom / 46px 46px no-repeat;
+}
+.lightbox-card .game-card.card-queen-of-hearts.rarity-legendary::before {
+  background:
+    var(--crest-shield) center bottom / 48px 48px no-repeat,
+    var(--crest-gem) left center / 24px 37px no-repeat,
+    var(--crest-gem) right center / 24px 37px no-repeat,
+    var(--corner-gold-tl) left top / 64px 64px no-repeat,
+    var(--corner-gold-tr) right top / 64px 64px no-repeat,
+    var(--corner-gold-bl) left bottom / 64px 64px no-repeat,
+    var(--corner-gold-br) right bottom / 64px 64px no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-card.card-queen-of-hearts.is-live2d .card-art,
+  .lightbox-card .game-card.card-queen-of-hearts.zoom-live.zoom-done .card-art { animation: none; transform: none; }
+  .game-card.card-queen-of-hearts.is-live2d .card-img { transform: none; }
+}
